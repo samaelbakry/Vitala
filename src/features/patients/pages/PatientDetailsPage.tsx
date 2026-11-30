@@ -6,25 +6,26 @@ import {
   Phone,
   UserRound,
 } from "lucide-react";
-import type { ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 
-import { displayValue, formatDate } from "@/lib/utils";
-import { useActiveClinic } from "@/features/clinic/hooks/useActiveClinic";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useActiveClinic } from "@/features/clinic/hooks/useActiveClinic";
+import { displayValue, formatDate } from "@/lib/utils";
 
+import DeletePatientButton from "../components/DeletePatientButton";
 import EditPatientDialog from "../components/EditPatientDialog";
+import InfoItem from "../components/InfoItem";
+import QuickInfo from "../components/QuickInfo";
 import { usePatient } from "../hooks/usePatient";
 
 export default function PatientDetailsPage() {
   const { patientId } = useParams();
-  const { activeClinicId, isPending: isClinicPending } = useActiveClinic();
+  const {
+    activeClinicId,
+    isPending: isClinicPending,
+    role,
+  } = useActiveClinic();
 
   const {
     data: patient,
@@ -86,7 +87,7 @@ export default function PatientDetailsPage() {
         variant="ghost"
         className="-ml-3 w-fit gap-2 text-muted-foreground hover:text-foreground"
       >
-        <Link to="/patients" className="flex items-center gap-2" >
+        <Link to="/patients" className="flex items-center gap-2">
           <ArrowLeft size={16} />
           Back to patients
         </Link>
@@ -114,7 +115,10 @@ export default function PatientDetailsPage() {
             </div>
           </div>
 
-          <EditPatientDialog key={patient.id} patient={patient} />
+          <div className="flex items-center gap-2 flex-wrap">
+            <EditPatientDialog key={patient.id} patient={patient} />
+            {role === "admin" && <DeletePatientButton patient={patient} />}
+          </div>
         </div>
 
         <div className="grid gap-4 border-t border-border/60 bg-muted/20 px-5 py-4 sm:grid-cols-3 sm:px-7">
@@ -144,7 +148,9 @@ export default function PatientDetailsPage() {
                 <UserRound size={19} />
               </div>
               <div>
-                <CardTitle className="text-base">Personal information</CardTitle>
+                <CardTitle className="text-base">
+                  Personal information
+                </CardTitle>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Basic information saved for this patient
                 </p>
@@ -163,8 +169,14 @@ export default function PatientDetailsPage() {
                   : "Not provided"
               }
             />
-            <InfoItem label="Phone number" value={displayValue(patient.phone)} />
-            <InfoItem label="Email address" value={displayValue(patient.email)} />
+            <InfoItem
+              label="Phone number"
+              value={displayValue(patient.phone)}
+            />
+            <InfoItem
+              label="Email address"
+              value={displayValue(patient.email)}
+            />
             <InfoItem
               label="Date of birth"
               value={formatDate(patient.date_of_birth)}
@@ -205,38 +217,5 @@ export default function PatientDetailsPage() {
         </Card>
       </div>
     </main>
-  );
-}
-
-function QuickInfo({
-  icon,
-  label,
-  value,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex min-w-0 items-start gap-3">
-      <div className="mt-0.5 shrink-0 text-muted-foreground">{icon}</div>
-      <div className="min-w-0">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="mt-1 wrap-break-word text-sm font-medium text-foreground">
-          {value}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function InfoItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0 space-y-1.5">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
-      <p className="wrap-break-word text-sm font-medium text-foreground">{value}</p>
-    </div>
   );
 }

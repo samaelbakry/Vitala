@@ -126,3 +126,14 @@ export async function updatePatient(
 
   return data as Patient;
 }
+
+export async function deletePatient(clinicId:string , patientId:string) {
+  const { error } = await supabase
+    .from("patients")
+    .delete()
+    .eq("clinic_id", clinicId)
+    .eq("id", patientId)
+
+  if (error) throw new Error(error.message);
+
+}
