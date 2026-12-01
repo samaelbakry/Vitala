@@ -3,6 +3,7 @@ export type PatientGender = "female" | "male" ;
 export type Patient = {
   id: string;
   clinic_id: string;
+  doctor_id: string | null;
   full_name: string;
   phone: string | null;
   email: string | null;
@@ -16,10 +17,17 @@ export type Patient = {
 
 export type CreatePatientPayload = {
   clinicId: string;
+  doctorId: string;
   fullName: string;
   phone?: string;
   email?: string;
   dateOfBirth?: string;
   gender?: Patient["gender"];
   notes?: string;
+};
+
+export type ClinicDoctor = {
+  id: string;
+  full_name: string;
+  specialty: string | null;
 };

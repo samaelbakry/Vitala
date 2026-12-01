@@ -1,5 +1,6 @@
 import NoAccessPage from "@/components/shared/NoAccessPage";
 import UnauthorizedPage from "@/components/shared/UnauthorizedPage";
+import AppointmentsPage from "@/features/appointments/pages/AppoinmentsPage";
 import Login from "@/features/auth/pages/Login";
 import Register from "@/features/auth/pages/Register";
 import type { UserRole } from "@/features/auth/types/role.type";
@@ -76,7 +77,7 @@ export const router = createBrowserRouter([
                 children: [
                   {
                     path: "/appointments",
-                    element: <div>Appointments Page</div>,
+                    element: <AppointmentsPage/>,
                   },
                 ],
               },

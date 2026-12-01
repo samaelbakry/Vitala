@@ -1,12 +1,6 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  LogOut,
-  Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Sun,
-} from "lucide-react";
+import { LogOut, Moon, PanelLeftClose, PanelLeftOpen, Sun } from "lucide-react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -29,8 +23,6 @@ export default function MainLayout() {
   const user = useAppSelector((state) => state.auth.user);
   const sidebarOpen = useAppSelector((state) => state.ui.sidebarOpen);
   const theme = useAppSelector((state) => state.ui.theme);
-
-  const userInitial = user?.email?.charAt(0).toUpperCase() || "V";
 
   const { role } = useActiveClinic();
 
@@ -189,18 +181,9 @@ export default function MainLayout() {
 
             <div className="h-7 w-px bg-border/70" />
 
-            <div className="flex items-center gap-3">
-              <span className="hidden max-w-48 truncate text-[13px] text-muted-foreground md:block">
-                {user?.email}
-              </span>
-
-              <div
-                title={user?.email}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-300/40 bg-brand-100 text-sm font-semibold text-brand-900 shadow-sm dark:border-brand-700/50 dark:bg-brand-900/50 dark:text-brand-100"
-              >
-                {userInitial}
-              </div>
-            </div>
+            <span className="hidden max-w-48 truncate text-[13px] text-muted-foreground md:block">
+              {user?.user_metadata?.full_name || user?.email}
+            </span>
           </div>
         </header>
 

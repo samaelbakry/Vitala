@@ -1,9 +1,10 @@
 import { supabase } from "@/lib/supabase";
-import type { CreatePatientPayload, Patient } from "../patients.type";
+import type { ClinicDoctor, CreatePatientPayload, Patient } from "../patients.type";
 
 const patientSelect = `
   id,
   clinic_id,
+  doctor_id,
   full_name,
   phone,
   email,
@@ -23,6 +24,50 @@ export type UpdatePatientPayload = {
   gender: Patient["gender"];
   notes: string;
 };
+
+export async function getClinicDoctors(
+  clinicId: string,
+): Promise<ClinicDoctor[]> {
+  const { data, error } = await supabase
+    .from("doctor_profiles")
+    .select(`
+      id,
+      specialty,
+      clinic_member:clinic_members!doctor_profiles_membership_clinic_fkey (
+        role,
+        status,
+        profile:profiles!clinic_members_user_id_fkey (
+          full_name
+        )
+      )
+    `)
+    .eq("clinic_id", clinicId)
+    .eq("clinic_member.role", "doctor")
+    .eq("clinic_member.status", "active");
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return (data ?? []).flatMap((doctor) => {
+    const member = Array.isArray(doctor.clinic_member)
+      ? doctor.clinic_member[0]
+      : doctor.clinic_member;
+
+    const profile = member?.profile;
+    const normalizedProfile = Array.isArray(profile)
+      ? profile[0]
+      : profile;
+
+    if (!normalizedProfile?.full_name) return [];
+
+    return [{
+      id: doctor.id,
+      full_name: normalizedProfile.full_name,
+      specialty: doctor.specialty,
+    }];
+  });
+}
 
 export async function getPatients(
   clinicId: string,
@@ -83,6 +128,7 @@ export async function createPatient(
     .from("patients")
     .insert({
       clinic_id: payload.clinicId,
+      doctor_id: payload.doctorId,
       full_name: payload.fullName.trim(),
       phone: payload.phone?.trim() || null,
       email: payload.email?.trim().toLowerCase() || null,
@@ -127,13 +173,12 @@ export async function updatePatient(
   return data as Patient;
 }
 
-export async function deletePatient(clinicId:string , patientId:string) {
+export async function deletePatient(clinicId: string, patientId: string) {
   const { error } = await supabase
     .from("patients")
     .delete()
     .eq("clinic_id", clinicId)
-    .eq("id", patientId)
+    .eq("id", patientId);
 
   if (error) throw new Error(error.message);
-
 }

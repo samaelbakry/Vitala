@@ -24,8 +24,10 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import type { PatientGender } from "../patients.type";
 import { Plus } from "lucide-react";
+import { useClinicDoctors } from "../hooks/useClinicDoctors";
 
 const initialForm = {
+  doctorId: "",
   fullName: "",
   phone: "",
   email: "",
@@ -38,6 +40,12 @@ export default function AddPatientDialog({ clinicId }: { clinicId: string }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(initialForm);
   const createPatient = useCreatePatient();
+  const {
+    data: doctors = [],
+    isPending: isDoctorsPending,
+    isError: isDoctorsError,
+    error: doctorsError,
+  } = useClinicDoctors(clinicId);
 
   function updateField(field: keyof typeof initialForm, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -49,6 +57,7 @@ export default function AddPatientDialog({ clinicId }: { clinicId: string }) {
     createPatient.mutate(
       {
         clinicId,
+        doctorId: form.doctorId,
         fullName: form.fullName,
         phone: form.phone,
         email: form.email,
@@ -129,6 +138,46 @@ export default function AddPatientDialog({ clinicId }: { clinicId: string }) {
               />
             </div>
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="patient-doctor">Assigned doctor</Label>
+
+            <Select
+              value={form.doctorId}
+              onValueChange={(value) =>
+                updateField("doctorId", value as string)
+              }
+              disabled={isDoctorsPending || doctors.length === 0}
+            >
+              <SelectTrigger id="patient-doctor">
+                <SelectValue
+                  placeholder={
+                    isDoctorsPending ? "Loading doctors..." : "Select a doctor"
+                  }
+                />
+              </SelectTrigger>
+
+              <SelectContent>
+                {doctors.map((doctor) => (
+                  <SelectItem key={doctor.id} value={doctor.id}>
+                    {doctor.full_name}
+                    {doctor.specialty ? ` — ${doctor.specialty}` : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {isDoctorsError && (
+              <p className="text-sm text-destructive" role="alert">
+                {doctorsError.message}
+              </p>
+            )}
+
+            {!isDoctorsPending && !isDoctorsError && doctors.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                No active doctors are available in this clinic.
+              </p>
+            )}
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
@@ -189,7 +238,15 @@ export default function AddPatientDialog({ clinicId }: { clinicId: string }) {
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={createPatient.isPending}>
+            <Button
+              type="submit"
+              disabled={
+                createPatient.isPending ||
+                isDoctorsPending ||
+                doctors.length === 0 ||
+                !form.doctorId
+              }
+            >
               {createPatient.isPending ? "Adding..." : "Add patient"}
             </Button>
           </DialogFooter>
