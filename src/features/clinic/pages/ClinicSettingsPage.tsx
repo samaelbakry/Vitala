@@ -9,24 +9,24 @@ export default function ClinicSettingsPage() {
   if (isPending) {
     return (
       <div className="flex min-h-64 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
+        <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-primary/20 border-t-primary dark:border-white/15 dark:border-t-sky-400" />
       </div>
     );
   }
 
   if (isError || !activeClinic) {
     return (
-      <div className="mx-auto max-w-5xl rounded-2xl border border-destructive/20 bg-card p-6 shadow-sm">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-destructive/10">
-            <AlertCircle className="h-5 w-5 text-destructive" />
+      <div className="mx-auto max-w-5xl rounded-3xl border border-rose-500/20 bg-rose-500/10 p-6 shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-2xl backdrop-saturate-150 dark:border-rose-400/20 dark:bg-rose-500/15 dark:shadow-[0_12px_40px_rgba(0,0,0,0.35)] sm:p-7">
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-rose-500/20 bg-white/75 text-rose-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-rose-400/20 dark:bg-white/10 dark:text-rose-400 dark:shadow-none">
+            <AlertCircle className="h-5 w-5" strokeWidth={1.8} />
           </div>
 
           <div className="space-y-1">
-            <h2 className="text-sm font-semibold text-foreground">
+            <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-foreground dark:text-white">
               Unable to load clinic information
             </h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-[13px] tracking-[-0.01em] text-muted-foreground">
               Please refresh the page or try again in a moment.
             </p>
           </div>
@@ -37,39 +37,40 @@ export default function ClinicSettingsPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 pb-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <p className="mb-2 text-xs font-semibold tracking-[0.16em] text-primary">
-            WORKSPACE MANAGEMENT
-          </p>
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-black/5 bg-white/70 px-3 py-1 text-[11px] font-semibold tracking-tight text-primary shadow-[0_2px_8px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.06] dark:text-sky-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary dark:bg-sky-400" />
+            Workspace management
+          </div>
 
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-2xl font-semibold tracking-[-0.03em] text-foreground dark:text-white sm:text-3xl">
             Clinic Settings
           </h1>
 
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mt-1.5 text-[13.5px] tracking-[-0.01em] text-muted-foreground">
             Manage your clinic profile and contact information.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-card px-4 py-3 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <Building2 size={19} />
+        <div className="flex w-fit items-center gap-3.5 rounded-2xl border border-white/70 bg-white/75 px-4 py-3 shadow-[0_8px_24px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-white/[0.05] dark:shadow-[0_10px_28px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:border-sky-400/20 dark:bg-sky-400/15 dark:text-sky-300 dark:shadow-none">
+            <Building2 size={18} strokeWidth={1.75} />
           </div>
 
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-muted-foreground">
+            <p className="text-[11px] font-medium tracking-tight text-muted-foreground">
               Current workspace
             </p>
-            <p className="max-w-48 truncate text-sm font-semibold text-foreground">
+            <p className="max-w-48 truncate text-[13.5px] font-semibold tracking-[-0.01em] text-foreground dark:text-white">
               {activeClinic.name}
             </p>
           </div>
         </div>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
-        <div className="p-5 sm:p-6">
+      <section className="overflow-hidden rounded-3xl border border-white/70 bg-white/70 shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]">
+        <div className="p-5 sm:p-7">
           <ClinicProfileForm clinic={activeClinic} />
         </div>
       </section>

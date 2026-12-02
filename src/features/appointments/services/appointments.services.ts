@@ -2,6 +2,8 @@ import { supabase } from "@/lib/supabase";
 import type {
   Appointment,
   CreateAppointmentPayload,
+  DeleteAppointmentPayload,
+  UpdateAppointmentPayload,
 } from "../appointments.type";
 
 const appointmentSelect = `
@@ -59,4 +61,56 @@ export async function createAppointment( payload: CreateAppointmentPayload): Pro
   if (error) throw new Error(error.message);
 
   return data as Appointment;
+}
+
+export async function updateAppointment(
+  payload: UpdateAppointmentPayload,
+): Promise<Appointment> {
+  const values = payload.values;
+
+  const { data, error } = await supabase
+    .from("appointments")
+    .update({
+      ...(values.patientId !== undefined && {
+        patient_id: values.patientId,
+      }),
+      ...(values.doctorId !== undefined && {
+        doctor_id: values.doctorId,
+      }),
+      ...(values.scheduledAt !== undefined && {
+        scheduled_at: values.scheduledAt,
+      }),
+      ...(values.durationMinutes !== undefined && {
+        duration_minutes: values.durationMinutes,
+      }),
+      ...(values.status !== undefined && {
+        status: values.status,
+      }),
+      ...(values.reason !== undefined && {
+        reason: values.reason?.trim() || null,
+      }),
+      ...(values.notes !== undefined && {
+        notes: values.notes?.trim() || null,
+      }),
+    })
+    .eq("clinic_id", payload.clinicId)
+    .eq("id", payload.appointmentId)
+    .select(appointmentSelect)
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  return data as Appointment;
+}
+
+export async function deleteAppointment(
+  payload: DeleteAppointmentPayload,
+): Promise<void> {
+  const { error } = await supabase
+    .from("appointments")
+    .delete()
+    .eq("clinic_id", payload.clinicId)
+    .eq("id", payload.appointmentId);
+
+  if (error) throw new Error(error.message);
 }

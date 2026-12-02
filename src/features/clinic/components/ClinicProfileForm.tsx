@@ -80,38 +80,38 @@ export default function ClinicProfileForm({
   };
 
   const inputClassName =
-    "h-11 rounded-xl border-border/70 bg-background/70 px-3.5 text-sm shadow-none transition-all placeholder:text-muted-foreground/60 hover:border-border focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/10";
+    "h-11 rounded-xl border-black/10 bg-white/70 px-3.5 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 hover:bg-white/85 focus-visible:border-primary/40 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-primary/15 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:bg-white/[0.08] dark:focus-visible:border-sky-400/40 dark:focus-visible:bg-white/[0.1] dark:focus-visible:ring-sky-400/15";
 
-  const iconClassName = "h-4 w-4 text-primary/70";
+  const iconClassName = "h-4 w-4 text-primary dark:text-sky-400";
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-7">
-      <div className="flex items-start gap-3 border-b border-border/60 pb-5">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <Building2 size={20} />
+      <div className="flex items-start gap-3.5 border-b border-black/5 pb-5 dark:border-white/10">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10 text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md dark:border-sky-400/20 dark:bg-sky-400/15 dark:text-sky-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+          <Building2 size={20} strokeWidth={1.75} />
         </div>
 
         <div>
-          <h3 className="text-base font-semibold text-foreground">
+          <h3 className="text-base font-semibold tracking-[-0.02em] text-foreground dark:text-white">
             Clinic information
           </h3>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 text-[13px] tracking-[-0.01em] text-muted-foreground">
             Update your clinic details and contact information.
           </p>
         </div>
       </div>
 
-      <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2 sm:gap-y-6">
         <div className="space-y-2 sm:col-span-2">
           <div className="flex items-center justify-between">
             <label
               htmlFor="clinic-name"
-              className="text-sm font-semibold text-foreground"
+              className="text-[13px] font-medium tracking-[-0.01em] text-foreground/90 dark:text-white/90"
             >
               Clinic name
             </label>
 
-            <span className="rounded-md bg-primary/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary">
+            <span className="rounded-full border border-primary/15 bg-primary/10 px-2.5 py-0.5 text-[10.5px] font-semibold tracking-tight text-primary dark:border-sky-400/20 dark:bg-sky-400/15 dark:text-sky-300">
               Required
             </span>
           </div>
@@ -122,7 +122,7 @@ export default function ClinicProfileForm({
             aria-invalid={Boolean(errors.name)}
             className={`${inputClassName} ${
               errors.name
-                ? "border-destructive focus-visible:ring-destructive/20"
+                ? "border-rose-500/40 focus-visible:border-rose-500 focus-visible:ring-rose-500/20 dark:border-rose-400/40"
                 : ""
             }`}
             {...register("name")}
@@ -130,7 +130,7 @@ export default function ClinicProfileForm({
           />
 
           {errors.name && (
-            <p className="flex items-center gap-1.5 text-xs font-medium text-destructive">
+            <p className="flex items-center gap-1.5 text-[12.5px] font-medium text-rose-600 dark:text-rose-400">
               <AlertCircle className="h-3.5 w-3.5 shrink-0" />
               <span>{errors.name.message}</span>
             </p>
@@ -140,9 +140,9 @@ export default function ClinicProfileForm({
         <div className="space-y-2">
           <label
             htmlFor="specialty"
-            className="flex items-center gap-2 text-sm font-semibold text-foreground"
+            className="flex items-center gap-2 text-[13px] font-medium tracking-[-0.01em] text-foreground/90 dark:text-white/90"
           >
-            <Stethoscope className={iconClassName} />
+            <Stethoscope className={iconClassName} strokeWidth={1.8} />
             Specialty
           </label>
 
@@ -158,9 +158,9 @@ export default function ClinicProfileForm({
         <div className="space-y-2">
           <label
             htmlFor="clinic-phone"
-            className="flex items-center gap-2 text-sm font-semibold text-foreground"
+            className="flex items-center gap-2 text-[13px] font-medium tracking-[-0.01em] text-foreground/90 dark:text-white/90"
           >
-            <Phone className={iconClassName} />
+            <Phone className={iconClassName} strokeWidth={1.8} />
             Phone number
           </label>
 
@@ -176,16 +176,16 @@ export default function ClinicProfileForm({
         <div className="space-y-2 sm:col-span-2">
           <label
             htmlFor="clinic-address"
-            className="flex items-center gap-2 text-sm font-semibold text-foreground"
+            className="flex items-center gap-2 text-[13px] font-medium tracking-[-0.01em] text-foreground/90 dark:text-white/90"
           >
-            <MapPin className={iconClassName} />
+            <MapPin className={iconClassName} strokeWidth={1.8} />
             Address
           </label>
 
           <Textarea
             id="clinic-address"
             placeholder="Enter your clinic's full address"
-            className="min-h-28 resize-y rounded-xl border-border/70 bg-background/70 px-3.5 py-3 text-sm shadow-none transition-all placeholder:text-muted-foreground/60 hover:border-border focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/10"
+            className="min-h-28 resize-y rounded-xl border-black/10 bg-white/70 px-3.5 py-3 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 hover:bg-white/85 focus-visible:border-primary/40 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-primary/15 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:bg-white/[0.08] dark:focus-visible:border-sky-400/40 dark:focus-visible:bg-white/[0.1] dark:focus-visible:ring-sky-400/15"
             {...register("address")}
             disabled={updateClinicMutation.isPending}
             rows={3}
@@ -193,19 +193,19 @@ export default function ClinicProfileForm({
         </div>
       </div>
 
-      <div className="flex flex-col-reverse gap-4 border-t border-border/60 pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col-reverse gap-4 border-t border-black/5 pt-5 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2 rounded-full border border-black/5 bg-white/60 px-3.5 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none">
           {isDirty ? (
             <>
               <span className="h-2 w-2 rounded-full bg-amber-500" />
-              <p className="text-xs font-medium text-muted-foreground">
+              <p className="text-[12px] font-medium tracking-[-0.01em] text-muted-foreground">
                 You have unsaved changes.
               </p>
             </>
           ) : (
             <>
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-              <p className="text-xs font-medium text-muted-foreground">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
+              <p className="text-[12px] font-medium tracking-[-0.01em] text-muted-foreground">
                 All changes are saved.
               </p>
             </>
@@ -215,7 +215,7 @@ export default function ClinicProfileForm({
         <Button
           type="submit"
           disabled={!isDirty || updateClinicMutation.isPending}
-          className="h-11 min-w-36 gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow-md disabled:opacity-50"
+          className="h-10 min-w-36 gap-2 rounded-full bg-primary/90 px-5 text-[13.5px] font-medium tracking-[-0.01em] text-primary-foreground shadow-[0_8px_20px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-md transition-all duration-200 hover:scale-[1.02] hover:bg-primary active:scale-[0.98] disabled:opacity-50 dark:shadow-[0_8px_24px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.2)]"
         >
           {updateClinicMutation.isPending && (
             <Loader2 className="h-4 w-4 animate-spin" />

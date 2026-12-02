@@ -66,55 +66,51 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* =========================================
-   LIGHT MODE
-   Ocean Blue (primary) / Mint (secondary) / Coral (accent)
-========================================= */
 
 :root {
   color-scheme: light;
 
-  --background: #F5F8FC;
-  --foreground: #0F2236;
+  --background: #F6F8FB;
+  --foreground: #26384D;
 
   --card: #FFFFFF;
-  --card-foreground: #0F2236;
+  --card-foreground: #26384D;
 
   --popover: #FFFFFF;
-  --popover-foreground: #0F2236;
+  --popover-foreground: #26384D;
 
-  --primary: #1F5A9A;
+  --primary: #587FA6;
   --primary-foreground: #FFFFFF;
 
-  --secondary: #D7F1E5;
-  --secondary-foreground: #0E5A3C;
+  --secondary: #E7EDF5;
+  --secondary-foreground: #405C7B;
 
-  --muted: #EAF0F7;
-  --muted-foreground: #53657C;
+  --muted: #EEF2F7;
+  --muted-foreground: #8290A2;
 
-  --accent: #FFE2D5;
-  --accent-foreground: #7A2A10;
+  --accent: #F9EAE0;
+  --accent-foreground: #A66B4C;
 
-  --destructive: #C62839;
+  --destructive: #C94F5D;
 
-  --border: #DAE3EE;
-  --input: #C5D3E3;
-  --ring: #4A86C8;
+  --border: #E2E8F0;
+  --input: #D3DDE9;
+  --ring: #7C9BBE;
 
-  --chart-1: #1F5A9A;
-  --chart-2: #1FA774;
-  --chart-3: #F26B4A;
-  --chart-4: #7C9BD6;
-  --chart-5: #E3A93B;
+  --chart-1: #587FA6;
+  --chart-2: #D69A76;
+  --chart-3: #79A8A0;
+  --chart-4: #A3B3CC;
+  --chart-5: #D8B86D;
 
-  --sidebar: #E9F0F8;
-  --sidebar-foreground: #0F2236;
-  --sidebar-primary: #1F5A9A;
+  --sidebar: #EDF2F8;
+  --sidebar-foreground: #26384D;
+  --sidebar-primary: #587FA6;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #D3E2F3;
-  --sidebar-accent-foreground: #0F2A4A;
-  --sidebar-border: #D5E0EC;
-  --sidebar-ring: #4A86C8;
+  --sidebar-accent: #E0E8F2;
+  --sidebar-accent-foreground: #405C7B;
+  --sidebar-border: #DFE6F0;
+  --sidebar-ring: #7C9BBE;
 
   --radius: 0.9rem;
 }
@@ -245,3 +241,4 @@
 *::-webkit-scrollbar-corner {
   background: transparent;
 }
+

@@ -23,6 +23,7 @@ export type UpdatePatientPayload = {
   dateOfBirth: string;
   gender: Patient["gender"];
   notes: string;
+  doctorId: string;
 };
 
 export async function getClinicDoctors(
@@ -161,6 +162,7 @@ export async function updatePatient(
       date_of_birth: values.dateOfBirth || null,
       gender: values.gender || null,
       notes: values.notes.trim() || null,
+      doctor_id: values.doctorId || null,
       updated_at: new Date().toISOString(),
     })
     .eq("clinic_id", clinicId)

@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { Eye, EyeOff } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+  UserRound,
+} from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -13,10 +19,10 @@ import { toast } from "sonner";
 import { useAppDispatch } from "../../../app/store";
 
 const inputClass =
-  "w-full border-0 border-b-2 border-border bg-transparent px-0 py-3 text-base text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-primary focus-visible:border-primary";
+  "w-full rounded-xl border border-border bg-[#F8FAFC] py-3 pl-11 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/10 aria-[invalid=true]:border-destructive aria-[invalid=true]:focus:ring-destructive/10";
 
-const labelClass = "block text-sm font-medium text-foreground";
-const errorClass = "mt-1.5 text-sm text-destructive";
+const labelClass = "mb-2 block text-sm font-medium text-foreground";
+const errorClass = "mt-1.5 text-xs text-destructive";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -37,7 +43,11 @@ export default function Register() {
     try {
       setIsSubmitting(true);
 
-      const data = await signUp(values.fullName, values.email, values.password);
+      const data = await signUp(
+        values.fullName,
+        values.email,
+        values.password,
+      );
 
       if (data.session) {
         dispatch(setSession(data.session));
@@ -60,33 +70,42 @@ export default function Register() {
   const passwordType = showPassword ? "text" : "password";
 
   return (
-    <div className="w-full max-w-md">
-      <h1 className="auth-display text-4xl font-bold text-foreground">
-        Create your account
-      </h1>
+    <div className="mx-auto w-full max-w-md">
+      <div className="mb-8">
+        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary">
+          <span className="size-1.5 rounded-full bg-primary" />
+          Create your Vitala account
+        </div>
 
-      <p className="mt-3 text-muted-foreground">
-        Set up Vitala for your clinic in a minute.
-      </p>
+        <h1 className="auth-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          Create your account
+        </h1>
 
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="mt-10 space-y-6"
-        noValidate
-      >
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+          Set up Vitala for your clinic and manage your work in one place.
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
         <div>
           <label htmlFor="fullName" className={labelClass}>
             Full name
           </label>
 
-          <input
-            id="fullName"
-            {...register("fullName")}
-            autoComplete="name"
-            placeholder="Your full name"
-            aria-invalid={!!errors.fullName}
-            className={inputClass}
-          />
+          <div className="relative">
+            <UserRound
+              aria-hidden="true"
+              className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <input
+              id="fullName"
+              {...register("fullName")}
+              autoComplete="name"
+              placeholder="Your full name"
+              aria-invalid={!!errors.fullName}
+              className={inputClass}
+            />
+          </div>
 
           {errors.fullName && (
             <p className={errorClass}>{errors.fullName.message}</p>
@@ -98,28 +117,38 @@ export default function Register() {
             Email address
           </label>
 
-          <input
-            id="email"
-            {...register("email")}
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            aria-invalid={!!errors.email}
-            className={inputClass}
-          />
+          <div className="relative">
+            <Mail
+              aria-hidden="true"
+              className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <input
+              id="email"
+              {...register("email")}
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              aria-invalid={!!errors.email}
+              className={inputClass}
+            />
+          </div>
 
           {errors.email && (
             <p className={errorClass}>{errors.email.message}</p>
           )}
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="password" className={labelClass}>
               Password
             </label>
 
             <div className="relative">
+              <LockKeyhole
+                aria-hidden="true"
+                className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              />
               <input
                 id="password"
                 {...register("password")}
@@ -132,14 +161,14 @@ export default function Register() {
 
               <button
                 type="button"
-                onClick={() => setShowPassword((v) => !v)}
+                onClick={() => setShowPassword((value) => !value)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-0 top-1/2 -translate-y-1/2 rounded p-1 text-primary transition-colors hover:text-primary/80 focus-visible:outline focus-visible:outline-primary"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 {showPassword ? (
-                  <EyeOff className="h-5 w-5" aria-hidden="true" />
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
                 ) : (
-                  <Eye className="h-5 w-5" aria-hidden="true" />
+                  <Eye className="h-4 w-4" aria-hidden="true" />
                 )}
               </button>
             </div>
@@ -154,15 +183,21 @@ export default function Register() {
               Confirm password
             </label>
 
-            <input
-              id="confirmPassword"
-              {...register("confirmPassword")}
-              type={passwordType}
-              autoComplete="new-password"
-              placeholder="Repeat your password"
-              aria-invalid={!!errors.confirmPassword}
-              className={inputClass}
-            />
+            <div className="relative">
+              <LockKeyhole
+                aria-hidden="true"
+                className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              />
+              <input
+                id="confirmPassword"
+                {...register("confirmPassword")}
+                type={passwordType}
+                autoComplete="new-password"
+                placeholder="Repeat password"
+                aria-invalid={!!errors.confirmPassword}
+                className={inputClass}
+              />
+            </div>
 
             {errors.confirmPassword && (
               <p className={errorClass}>{errors.confirmPassword.message}</p>
@@ -173,17 +208,17 @@ export default function Register() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-full bg-primary py-3.5 font-semibold text-primary-foreground transition-all hover:bg-primary/90 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSubmitting ? "Creating account..." : "Create account"}
         </button>
       </form>
 
-      <p className="mt-8 text-sm text-muted-foreground">
+      <p className="mt-7 text-center text-sm text-muted-foreground">
         Already have an account?{" "}
         <Link
           to="/login"
-          className="font-semibold text-primary underline-offset-4 transition-colors hover:text-primary/80 hover:underline"
+          className="font-semibold text-primary transition-colors hover:text-primary/80"
         >
           Sign in
         </Link>

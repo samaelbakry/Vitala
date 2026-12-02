@@ -29,3 +29,22 @@ export type CreateAppointmentPayload = {
   reason?: string;
   notes?: string;
 };
+
+export type UpdateAppointmentPayload = {
+  clinicId: string;
+  appointmentId: string;
+  values: {
+    patientId?: string;
+    doctorId?: string;
+    scheduledAt?: string;
+    durationMinutes?: number;
+    status?: AppointmentStatus;
+    reason?: string | null;
+    notes?: string | null;
+  };
+};
+
+export type DeleteAppointmentPayload = {
+  clinicId: string;
+  appointmentId: string;
+};

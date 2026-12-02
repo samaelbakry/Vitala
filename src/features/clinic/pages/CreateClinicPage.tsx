@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Building2, Loader2, ArrowRight } from "lucide-react";
+import { Building2, Loader2, ArrowRight, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -76,25 +76,27 @@ export default function CreateClinicPage() {
   };
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-10">
-      <div className="pointer-events-none absolute -left-32 -top-32 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -right-32 h-80 w-80 rounded-full bg-primary/5 blur-3xl" />
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-10 text-foreground antialiased selection:bg-primary/20 selection:text-primary sm:px-6">
+      <div className="pointer-events-none fixed -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-sky-400/15 blur-3xl dark:bg-sky-500/15" />
+      <div className="pointer-events-none fixed -bottom-32 -right-32 h-[28rem] w-[28rem] rounded-full bg-indigo-400/15 blur-3xl dark:bg-indigo-500/15" />
+      <div className="pointer-events-none fixed left-1/2 top-1/2 h-[22rem] w-[22rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-400/10 blur-3xl dark:bg-teal-500/10" />
 
-      <div className="relative w-full max-w-lg">
+      <div className="relative z-10 w-full max-w-lg">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary shadow-sm">
-            <Building2 size={28} strokeWidth={1.6} />
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl border border-white/80 bg-white/75 text-primary shadow-[0_12px_32px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-white/10 dark:text-sky-300 dark:shadow-[0_14px_36px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]">
+            <Building2 size={28} strokeWidth={1.7} />
           </div>
 
-          <p className="mb-2 text-sm font-medium tracking-wide text-primary">
-            WELCOME TO VITALA
-          </p>
+          <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-black/5 bg-white/70 px-3.5 py-1 text-[11px] font-semibold tracking-tight text-primary shadow-[0_2px_8px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.06] dark:text-sky-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary dark:bg-sky-400" />
+            Welcome to Vitala
+          </div>
 
-          <h1 className="text-3xl font-medium tracking-tight text-foreground">
+          <h1 className="text-3xl font-semibold tracking-[-0.035em] text-foreground dark:text-white sm:text-[34px]">
             Create your clinic
           </h1>
 
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+          <p className="mx-auto mt-2.5 max-w-md text-[13.5px] leading-6 tracking-[-0.01em] text-muted-foreground">
             Set up your clinic workspace and start managing your team and
             patients.
           </p>
@@ -102,12 +104,12 @@ export default function CreateClinicPage() {
 
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="rounded-3xl border border-border/70 bg-card/70 p-6 shadow-xl shadow-foreground/5 backdrop-blur-2xl sm:p-8"
+          className="rounded-3xl border border-white/70 bg-white/75 p-6 shadow-[0_20px_50px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/10 dark:bg-neutral-950/70 dark:shadow-[0_24px_64px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)] sm:p-8"
         >
-          <div className="mb-6">
+          <div className="mb-5">
             <label
               htmlFor="clinic-name"
-              className="mb-2 block text-sm font-medium text-foreground"
+              className="mb-2 block text-[13px] font-medium tracking-[-0.01em] text-foreground/90 dark:text-white/90"
             >
               Clinic name
             </label>
@@ -117,31 +119,37 @@ export default function CreateClinicPage() {
               placeholder="e.g. Vitala Medical Center"
               disabled={createClinicMutation.isPending}
               {...register("name")}
-              className="h-12 rounded-xl bg-background/70"
+              className="h-11 rounded-xl border-black/10 bg-white/70 px-3.5 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 focus-visible:border-primary/40 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-primary/15 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:focus-visible:border-sky-400/40 dark:focus-visible:bg-white/[0.1] dark:focus-visible:ring-sky-400/15"
             />
 
             {errors.name && (
-              <p className="mt-2 text-xs text-destructive">
+              <p className="mt-2 text-[12.5px] font-medium text-rose-600 dark:text-rose-400">
                 {errors.name.message}
               </p>
             )}
           </div>
 
-          <div className="mb-6 rounded-xl border border-primary/15 bg-primary/5 p-4">
-            <p className="text-sm font-medium text-foreground">
-              You'll become the clinic administrator
-            </p>
+          <div className="mb-6 flex items-start gap-3.5 rounded-2xl border border-black/5 bg-white/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary dark:border-sky-400/20 dark:bg-sky-400/15 dark:text-sky-300">
+              <ShieldCheck size={18} strokeWidth={1.8} />
+            </div>
 
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              You will be able to manage clinic settings, invite staff members,
-              and control their access.
-            </p>
+            <div>
+              <p className="text-[13.5px] font-semibold tracking-[-0.01em] text-foreground dark:text-white">
+                You&apos;ll become the clinic administrator
+              </p>
+
+              <p className="mt-1 text-[12.5px] leading-5 tracking-[-0.01em] text-muted-foreground">
+                You will be able to manage clinic settings, invite staff members,
+                and control their access.
+              </p>
+            </div>
           </div>
 
           <Button
             type="submit"
             disabled={createClinicMutation.isPending}
-            className="h-12 w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
+            className="h-11 w-full rounded-full bg-primary/90 px-6 text-[13.5px] font-medium tracking-[-0.01em] text-primary-foreground shadow-[0_10px_24px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-md transition-all duration-200 hover:scale-[1.01] hover:bg-primary active:scale-[0.99] disabled:opacity-50 dark:shadow-[0_10px_28px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)]"
           >
             {createClinicMutation.isPending ? (
               <>
@@ -151,13 +159,13 @@ export default function CreateClinicPage() {
             ) : (
               <>
                 Create clinic
-                <ArrowRight className="ml-2 h-4 w-4" />
+                <ArrowRight className="ml-2 h-4 w-4" strokeWidth={1.85} />
               </>
             )}
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-muted-foreground">
+        <p className="mt-6 text-center text-[12.5px] tracking-[-0.01em] text-muted-foreground">
           You can update your clinic information later.
         </p>
       </div>

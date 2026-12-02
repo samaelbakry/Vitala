@@ -1,7 +1,15 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { Eye, EyeOff } from "lucide-react";
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+  LoaderCircle,
+} from "lucide-react";
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -12,11 +20,20 @@ import { toast } from "sonner";
 import { useAppDispatch } from "../../../app/store";
 import { loginSchema, type LoginFormValues } from "../types/type";
 
-const inputClass =
-  "w-full border-0 border-b-2 border-border bg-transparent px-0 py-3 text-base text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-primary focus-visible:border-primary";
+const inputClass = `
+  w-full rounded-xl border border-[#E2E8F0]
+  bg-[#F8FAFC] py-3.5 pl-11 pr-4
+  text-sm text-foreground placeholder:text-[#9AA6B7]
+  outline-none transition-all duration-200
+  focus:border-primary focus:bg-white
+  focus:ring-4 focus:ring-primary/10
+  aria-[invalid=true]:border-destructive
+  aria-[invalid=true]:focus:ring-destructive/10
+`;
 
-const labelClass = "block text-sm font-medium text-foreground";
-const errorClass = "mt-1.5 text-sm text-destructive";
+const labelClass = "mb-2 block text-sm font-medium text-foreground";
+
+const errorClass = "mt-2 text-xs font-medium text-destructive";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -40,7 +57,9 @@ export default function Login() {
       const data = await signIn(values.email, values.password);
 
       dispatch(setSession(data.session));
+
       toast.success("Welcome back!");
+
       navigate("/dashboard", { replace: true });
     } catch (error) {
       toast.error(
@@ -52,48 +71,70 @@ export default function Login() {
   };
 
   return (
-    <div className="w-full max-w-sm">
-      <h1 className="auth-display text-4xl font-bold text-foreground">
-        Welcome back
-      </h1>
+    <div className="w-full">
+      <div className="mb-8">
+        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5">
+          <span className="size-1.5 rounded-full bg-[#6B9EAA]" />
 
-      <p className="mt-3 text-muted-foreground">
-        Sign in to manage your clinic.
-      </p>
+          <span className="text-[11px] font-medium tracking-wide text-[#8290A2]">
+            YOUR CLINIC, YOUR CARE
+          </span>
+        </div>
 
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="mt-10 space-y-7"
-        noValidate
-      >
+        <h1 className="auth-display text-4xl font-semibold tracking-tight text-foreground sm:text-[42px]">
+          Welcome back<span className="text-primary">.</span>
+        </h1>
+
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+          Sign in to your account and get back to
+          <br className="hidden sm:block" /> taking care of your clinic.
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
         <div>
           <label htmlFor="email" className={labelClass}>
             Email address
           </label>
 
-          <input
-            id="email"
-            {...register("email")}
-            type="email"
-            autoComplete="email"
-            placeholder="doctor@example.com"
-            aria-invalid={!!errors.email}
-            className={inputClass}
-          />
+          <div className="group relative">
+            <Mail
+              className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-[#9AA6B7] transition-colors group-focus-within:text-primary"
+              aria-hidden="true"
+            />
+
+            <input
+              id="email"
+              {...register("email")}
+              type="email"
+              autoComplete="email"
+              placeholder="doctor@example.com"
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? "email-error" : undefined}
+              className={inputClass}
+            />
+          </div>
 
           {errors.email && (
-            <p className={errorClass}>{errors.email.message}</p>
+            <p id="email-error" className={errorClass}>
+              {errors.email.message}
+            </p>
           )}
         </div>
 
         <div>
-          <div className="flex items-baseline justify-between">
-            <label htmlFor="password" className={labelClass}>
+          <div className="mb-2 flex items-center justify-between">
+            <label htmlFor="password" className="text-sm font-medium text-foreground">
               Password
             </label>
           </div>
 
-          <div className="relative">
+          <div className="group relative">
+            <LockKeyhole
+              className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-[#9AA6B7] transition-colors group-focus-within:text-primary"
+              aria-hidden="true"
+            />
+
             <input
               id="password"
               {...register("password")}
@@ -101,45 +142,104 @@ export default function Login() {
               autoComplete="current-password"
               placeholder="Enter your password"
               aria-invalid={!!errors.password}
-              className={`${inputClass} pr-10`}
+              aria-describedby={
+                errors.password ? "password-error" : undefined
+              }
+              className={`${inputClass} pr-12`}
             />
 
             <button
               type="button"
-              onClick={() => setShowPassword((v) => !v)}
+              onClick={() => setShowPassword((value) => !value)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-0 top-1/2 -translate-y-1/2 rounded p-1 text-primary transition-colors hover:text-primary/80 focus-visible:outline focus-visible:outline-primary"
+              aria-pressed={showPassword}
+              className="absolute right-3 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#9AA6B7] transition-colors hover:bg-[#E7EDF5] hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
             >
               {showPassword ? (
-                <EyeOff className="h-5 w-5" aria-hidden="true" />
+                <EyeOff className="size-[18px]" aria-hidden="true" />
               ) : (
-                <Eye className="h-5 w-5" aria-hidden="true" />
+                <Eye className="size-[18px]" aria-hidden="true" />
               )}
             </button>
           </div>
 
           {errors.password && (
-            <p className={errorClass}>{errors.password.message}</p>
+            <p id="password-error" className={errorClass}>
+              {errors.password.message}
+            </p>
           )}
         </div>
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-full bg-primary py-3.5 font-semibold text-primary-foreground transition-all hover:bg-primary/90 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+          className="
+            group flex w-full items-center justify-center gap-2
+            rounded-xl bg-primary py-3.5
+            text-sm font-semibold text-primary-foreground
+            shadow-[0_6px_18px_rgba(88,127,166,0.16)]
+            transition-all duration-200
+            hover:-translate-y-0.5 hover:bg-primary/90
+            hover:shadow-[0_10px_24px_rgba(88,127,166,0.22)]
+            focus-visible:outline focus-visible:outline-2
+            focus-visible:outline-offset-2 focus-visible:outline-primary
+            disabled:cursor-not-allowed disabled:opacity-60
+            disabled:hover:translate-y-0
+          "
         >
-          {isSubmitting ? "Signing in..." : "Sign in"}
+          {isSubmitting ? (
+            <>
+              <LoaderCircle className="size-4 animate-spin" />
+              Signing in...
+            </>
+          ) : (
+            <>
+              Sign in
+
+              <ArrowRight
+                className="size-4 transition-transform duration-200 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </>
+          )}
         </button>
       </form>
 
-      <p className="mt-8 text-sm text-muted-foreground">
-        New to Vitala?{" "}
-        <Link
-          to="/register"
-          className="font-semibold text-primary underline-offset-4 transition-colors hover:text-primary/80 hover:underline"
-        >
-          Create an account
-        </Link>
+      <div className="my-7 flex items-center gap-4">
+        <div className="h-px flex-1 bg-border" />
+
+        <span className="text-[11px] text-muted-foreground">
+          NEW TO VITALA?
+        </span>
+
+        <div className="h-px flex-1 bg-border" />
+      </div>
+
+      <Link
+        to="/register"
+        className="
+          group flex w-full items-center justify-between
+          rounded-xl border border-border bg-white
+          px-4 py-3.5 text-sm font-medium text-foreground
+          transition-all duration-200
+          hover:border-primary/40 hover:bg-primary/[0.03]
+          focus-visible:outline focus-visible:outline-2
+          focus-visible:outline-offset-2 focus-visible:outline-primary
+        "
+      >
+        <span>Create a new account</span>
+
+        <ArrowRight
+          className="size-4 text-muted-foreground transition-all duration-200 group-hover:translate-x-1 group-hover:text-primary"
+          aria-hidden="true"
+        />
+      </Link>
+
+      <p className="mt-6 text-center text-xs leading-5 text-muted-foreground">
+        By continuing, you agree to our{" "}
+        <span className="font-medium text-foreground">Terms of Service</span>
+        {" "}and{" "}
+        <span className="font-medium text-foreground">Privacy Policy</span>.
       </p>
     </div>
   );
