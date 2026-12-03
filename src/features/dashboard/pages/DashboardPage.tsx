@@ -1,3 +1,4 @@
+
 import {
   ArrowUpRight,
   CalendarCheck,
@@ -8,43 +9,104 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
-const stats = [
-  {
-    label: "Total patients",
-    value: "0",
-    icon: Users,
-    to: "/patients",
-    description: "Registered patients",
-  },
-  {
-    label: "Appointments today",
-    value: "0",
-    icon: CalendarCheck,
-    to: "/appointments",
-    description: "Scheduled for today",
-  },
-  {
-    label: "Active doctors",
-    value: "0",
-    icon: Stethoscope,
-    to: "/dashboard",
-    description: "Available medical staff",
-  },
-  {
-    label: "Pending appointments",
-    value: "0",
-    icon: Clock,
-    to: "/appointments",
-    description: "Awaiting confirmation",
-  },
-];
+import { useMemo } from "react";
+
+import { useActiveClinic } from "@/features/clinic/hooks/useActiveClinic";
+import { usePatients } from "@/features/patients/hooks/usePatients";
+import { useClinicDoctors } from "@/features/patients/hooks/useClinicDoctors";
+import { useAppointments } from "@/features/appointments/hooks/useAppointments";
 
 export default function DashboardPage() {
+  const { activeClinicId, isPending: clinicPending } = useActiveClinic();
+
+  const {
+    data: patients = [],
+    isPending: patientsPending,
+    isError: patientsError,
+  } = usePatients(activeClinicId ?? "", "");
+
+  const {
+    data: appointments = [],
+    isPending: appointmentsPending,
+    isError: appointmentsError,
+  } = useAppointments(activeClinicId ?? "");
+
+  const {
+    data: doctors = [],
+    isPending: doctorsPending,
+    isError: doctorsError,
+  } = useClinicDoctors(activeClinicId ?? "");
+
   const today = new Intl.DateTimeFormat(undefined, {
     weekday: "long",
     month: "long",
     day: "numeric",
   }).format(new Date());
+
+  const dashboardStats = useMemo(() => {
+    const now = new Date();
+
+    const startOfDay = new Date(now);
+    startOfDay.setHours(0, 0, 0, 0);
+
+    const endOfDay = new Date(now);
+    endOfDay.setHours(23, 59, 59, 999);
+
+    const appointmentsToday = appointments.filter((appointment) => {
+      const appointmentDate = new Date(appointment.scheduled_at);
+
+      return (
+        appointmentDate >= startOfDay &&
+        appointmentDate <= endOfDay
+      );
+    });
+
+    const pendingAppointments = appointments.filter(
+      (appointment) => appointment.status === "scheduled",
+    );
+
+    return [
+      {
+        label: "Total patients",
+        value: patients.length,
+        icon: Users,
+        to: "/patients",
+        description: "Registered patients",
+      },
+      {
+        label: "Appointments today",
+        value: appointmentsToday.length,
+        icon: CalendarCheck,
+        to: "/appointments",
+        description: "Scheduled for today",
+      },
+      {
+        label: "Active doctors",
+        value: doctors.length,
+        icon: Stethoscope,
+        to: "/dashboard",
+        description: "Active medical staff",
+      },
+      {
+        label: "Pending appointments",
+        value: pendingAppointments.length,
+        icon: Clock,
+        to: "/appointments",
+        description: "Awaiting confirmation",
+      },
+    ];
+  }, [patients, appointments, doctors]);
+
+  const isLoading =
+    clinicPending ||
+    patientsPending ||
+    appointmentsPending ||
+    doctorsPending;
+
+  const hasError =
+    patientsError ||
+    appointmentsError ||
+    doctorsError;
 
   return (
     <section className="space-y-8 sm:space-y-9">
@@ -83,53 +145,68 @@ export default function DashboardPage() {
         </div>
       </header>
 
+      {hasError && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+        >
+          Some dashboard data could not be loaded. Please try refreshing.
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map(({ label, value, icon: Icon, to, description }, index) => (
-          <Link
-            key={label}
-            to={to}
-            className="group relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_8px_28px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 hover:bg-white/85 hover:shadow-[0_14px_36px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[0_10px_30px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:border-white/20 dark:hover:bg-white/[0.07]"
-          >
-            <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-brand-300/15 blur-2xl transition-opacity duration-300 group-hover:opacity-100 dark:bg-brand-300/10" />
+        {dashboardStats.map(
+          ({ label, value, icon: Icon, to, description }, index) => (
+            <Link
+              key={label}
+              to={to}
+              className="group relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_8px_28px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 hover:bg-white/85 hover:shadow-[0_14px_36px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[0_10px_30px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:border-white/20 dark:hover:bg-white/[0.07]"
+            >
+              <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-brand-300/15 blur-2xl transition-opacity duration-300 group-hover:opacity-100 dark:bg-brand-300/10" />
 
-            <div className="relative flex items-center justify-between">
-              <span
-                className={`flex h-10 w-10 items-center justify-center rounded-2xl border shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-md ${
-                  index % 2 === 0
-                    ? "border-brand-300/30 bg-brand-100/80 text-brand-800 dark:border-brand-300/20 dark:bg-brand-900/50 dark:text-brand-100 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-                    : "border-brand-300/30 bg-brand-300/20 text-brand-700 dark:border-brand-300/20 dark:bg-brand-800/50 dark:text-brand-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-                }`}
-              >
-                <Icon size={18} strokeWidth={1.75} />
-              </span>
+              <div className="relative flex items-center justify-between">
+                <span
+                  className={`flex h-10 w-10 items-center justify-center rounded-2xl border shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-md ${
+                    index % 2 === 0
+                      ? "border-brand-300/30 bg-brand-100/80 text-brand-800 dark:border-brand-300/20 dark:bg-brand-900/50 dark:text-brand-100 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                      : "border-brand-300/30 bg-brand-300/20 text-brand-700 dark:border-brand-300/20 dark:bg-brand-800/50 dark:text-brand-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                  }`}
+                >
+                  <Icon size={18} strokeWidth={1.75} />
+                </span>
 
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/[0.03] text-muted-foreground/70 transition-all duration-200 group-hover:bg-black/[0.06] group-hover:text-brand-700 dark:bg-white/[0.05] dark:group-hover:bg-white/10 dark:group-hover:text-brand-300">
-                <ArrowUpRight
-                  size={15}
-                  className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                />
-              </span>
-            </div>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/[0.03] text-muted-foreground/70 transition-all duration-200 group-hover:bg-black/[0.06] group-hover:text-brand-700 dark:bg-white/[0.05] dark:group-hover:bg-white/10 dark:group-hover:text-brand-300">
+                  <ArrowUpRight
+                    size={15}
+                    className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </span>
+              </div>
 
-            <div className="relative mt-7">
-              <p className="text-[34px] font-semibold tracking-[-0.04em] text-foreground tabular-nums dark:text-white">
-                {value}
-              </p>
+              <div className="relative mt-7">
+                <p className="text-[34px] font-semibold tracking-[-0.04em] text-foreground tabular-nums dark:text-white">
+                  {isLoading ? (
+                    <span className="inline-block h-10 w-12 animate-pulse rounded-lg bg-muted" />
+                  ) : (
+                    value
+                  )}
+                </p>
 
-              <h2 className="mt-1 text-[13.5px] font-medium tracking-[-0.01em] text-foreground/90 dark:text-white/90">
-                {label}
-              </h2>
+                <h2 className="mt-1 text-[13.5px] font-medium tracking-[-0.01em] text-foreground/90 dark:text-white/90">
+                  {label}
+                </h2>
 
-              <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-                {description}
-              </p>
-            </div>
-          </Link>
-        ))}
+                <p className="mt-0.5 text-[11.5px] text-muted-foreground">
+                  {description}
+                </p>
+              </div>
+            </Link>
+          ),
+        )}
       </div>
 
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-[1.55fr_1fr]">
-        <div className="group relative min-h-[290px] overflow-hidden rounded-3xl border border-white/70 bg-gradient-to-br from-brand-100/80 via-white/75 to-white/60 p-6 text-foreground shadow-[0_12px_36px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:from-brand-950/85 dark:via-brand-900/75 dark:to-neutral-900/80 dark:text-brand-100 dark:shadow-[0_16px_44px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] sm:p-9">
+        <div className="group relative min-h-[290px] overflow-hidden rounded-3xl border border-white/70 bg-linear-to-br from-brand-100/80 via-white/75 to-white/60 p-6 text-foreground shadow-[0_12px_36px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:from-brand-950/85 dark:via-brand-900/75 dark:to-neutral-900/80 dark:text-brand-100 dark:shadow-[0_16px_44px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] sm:p-9">
           <div className="pointer-events-none absolute -right-16 -top-24 h-80 w-80 rounded-full border border-brand-300/25 bg-brand-300/15 blur-3xl dark:border-brand-300/10 dark:bg-brand-300/10" />
 
           <div className="pointer-events-none absolute bottom-[-100px] right-1/4 h-64 w-64 rounded-full bg-brand-300/20 blur-[90px] dark:bg-brand-300/10" />
@@ -172,7 +249,7 @@ export default function DashboardPage() {
               <Stethoscope size={20} strokeWidth={1.75} />
             </div>
 
-            <h2 className="mt-5 text-xl font-semibold tracking-[-0.025em] text-foreground dark:text-white">
+            <h2 className="mt-5 text-xl font-semibold tracking-tight text-foreground dark:text-white">
               Your clinic, connected.
             </h2>
 

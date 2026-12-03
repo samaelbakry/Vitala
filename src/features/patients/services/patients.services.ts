@@ -1,5 +1,9 @@
 import { supabase } from "@/lib/supabase";
-import type { ClinicDoctor, CreatePatientPayload, Patient } from "../patients.type";
+import type {
+  ClinicDoctor,
+  CreatePatientPayload,
+  Patient,
+} from "../patients.type";
 
 const patientSelect = `
   id,
@@ -31,17 +35,20 @@ export async function getClinicDoctors(
 ): Promise<ClinicDoctor[]> {
   const { data, error } = await supabase
     .from("doctor_profiles")
-    .select(`
-      id,
-      specialty,
-      clinic_member:clinic_members!doctor_profiles_membership_clinic_fkey (
-        role,
-        status,
-        profile:profiles!clinic_members_user_id_fkey (
-          full_name
-        )
-      )
-    `)
+    .select(
+      `
+  id,
+  membership_id,
+  specialty,
+  clinic_member:clinic_members!doctor_profiles_membership_clinic_fkey (
+    role,
+    status,
+    profile:profiles!clinic_members_user_id_fkey (
+      full_name
+    )
+  )
+`,
+    )
     .eq("clinic_id", clinicId)
     .eq("clinic_member.role", "doctor")
     .eq("clinic_member.status", "active");
@@ -56,17 +63,18 @@ export async function getClinicDoctors(
       : doctor.clinic_member;
 
     const profile = member?.profile;
-    const normalizedProfile = Array.isArray(profile)
-      ? profile[0]
-      : profile;
+    const normalizedProfile = Array.isArray(profile) ? profile[0] : profile;
 
     if (!normalizedProfile?.full_name) return [];
 
-    return [{
-      id: doctor.id,
-      full_name: normalizedProfile.full_name,
-      specialty: doctor.specialty,
-    }];
+    return [
+      {
+        id: doctor.id,
+        membership_id: doctor.membership_id,
+        full_name: normalizedProfile.full_name,
+        specialty: doctor.specialty,
+      },
+    ];
   });
 }
 

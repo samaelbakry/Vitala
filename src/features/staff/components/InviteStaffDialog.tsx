@@ -16,6 +16,7 @@ import {
 import type { StaffInvitationRole } from "../staff.type";
 import { inviteStaff } from "../services/invitations.services";
 import { useQueryClient } from "@tanstack/react-query";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface InviteStaffDialogProps {
   open: boolean;
@@ -89,23 +90,30 @@ export default function InviteStaffDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-115">
-        <DialogHeader>
-          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-300">
-            <MailPlus className="h-5 w-5" />
+      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl border border-white/60 bg-white/80 p-5 text-foreground shadow-[0_24px_60px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/15 dark:bg-neutral-950/80 dark:shadow-[0_24px_70px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.1)] sm:max-w-115 sm:p-7">
+        <DialogHeader className="space-y-1.5 text-left">
+          <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-2xl border border-brand-300/30 bg-brand-100/80 text-brand-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-sky-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+            <MailPlus className="h-5 w-5" strokeWidth={1.8} />
           </div>
 
-          <DialogTitle>Invite staff member</DialogTitle>
+          <DialogTitle className="text-lg font-semibold tracking-[-0.02em] text-foreground dark:text-white">
+            Invite staff member
+          </DialogTitle>
 
-          <DialogDescription>
+          <DialogDescription className="text-[13px] tracking-[-0.01em] text-muted-foreground">
             Send an invitation to a new doctor or receptionist to join your
             clinic.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="space-y-2">
-            <Label htmlFor="staff-name">Full name</Label>
+        <form onSubmit={handleSubmit} className="mt-2 space-y-4">
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="staff-name"
+              className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85"
+            >
+              Full name
+            </Label>
             <Input
               id="staff-name"
               placeholder="Enter full name"
@@ -114,11 +122,17 @@ export default function InviteStaffDialog({
               disabled={isLoading}
               required
               minLength={2}
+              className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/30 dark:border-white/10 dark:bg-white/6 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="staff-email">Email address</Label>
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="staff-email"
+              className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85"
+            >
+              Email address
+            </Label>
             <Input
               id="staff-email"
               type="email"
@@ -127,34 +141,64 @@ export default function InviteStaffDialog({
               onChange={(e) => setEmail(e.target.value)}
               disabled={isLoading}
               required
+              className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/30 dark:border-white/10 dark:bg-white/6 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="staff-role">Role</Label>
-            <select
-              id="staff-role"
-              value={role}
-              onChange={(e) => setRole(e.target.value as StaffInvitationRole)}
-              disabled={isLoading}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="staff-role"
+              className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85"
             >
-              <option value="doctor">Doctor</option>
-              <option value="receptionist">Receptionist</option>
-            </select>
+              Role
+            </Label>
+           
+             <Select
+                value={
+                  role === "doctor" ? "Doctor" : "Receptionist"
+                }
+                onValueChange={(value) => setRole(value as StaffInvitationRole)}
+                disabled={isLoading}
+                id="staff-role"
+              >
+                <SelectTrigger className="h-14 rounded-lg border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all focus:ring-2 focus:ring-primary/30 dark:border-white/10 dark:bg-white/6 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                  <SelectValue placeholder="Select role" />
+                </SelectTrigger>
+                <SelectContent className="rounded-lg border border-white/60 bg-white/85 shadow-[0_16px_40px_rgba(15,23,42,0.14)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-neutral-900/85 dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)]">
+                    <SelectItem
+                      key="doctor"
+                      value="doctor"
+                      className="rounded-xl text-[13.5px] focus:bg-black/5 dark:focus:bg-white/10"
+                    >
+                      Doctor
+                    </SelectItem>
+                    <SelectItem
+                      key="receptionist"
+                      value="receptionist"
+                      className="rounded-xl text-[13.5px] focus:bg-black/5 dark:focus:bg-white/10"
+                    >
+                      Receptionist
+                    </SelectItem>
+                </SelectContent>
+              </Select>
           </div>
 
-          <DialogFooter className="gap-2 sm:gap-2">
+          <DialogFooter className="mt-6 flex-col-reverse gap-2 border-t border-black/5 pt-4 dark:border-white/10 sm:flex-row sm:justify-end sm:gap-2.5">
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
+              className="w-full rounded-full border border-black/10 bg-white/60 px-5 text-[13.5px] font-medium tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all hover:bg-white/90 dark:border-white/10 dark:bg-white/6 dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:bg-white/15 sm:w-auto"
             >
               Cancel
             </Button>
 
-            <Button type="submit" disabled={isLoading}>
+            <Button
+              type="submit"
+              disabled={isLoading}
+              className="w-full rounded-full bg-primary/90 px-6 text-[13.5px] font-medium tracking-[-0.01em] text-primary-foreground shadow-[0_8px_20px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-md transition-all duration-200 hover:bg-primary active:scale-[0.98] disabled:opacity-50 dark:shadow-[0_8px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] sm:w-auto"
+            >
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

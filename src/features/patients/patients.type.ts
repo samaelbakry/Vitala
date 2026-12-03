@@ -30,4 +30,5 @@ export type ClinicDoctor = {
   id: string;
   full_name: string;
   specialty: string | null;
+  membership_id: string;
 };

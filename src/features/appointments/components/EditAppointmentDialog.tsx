@@ -150,7 +150,7 @@ export default function EditAppointmentDialog({
                     <SelectItem
                       key={patient.id}
                       value={patient.id}
-                      className="rounded-xl text-[13.5px] focus:bg-black/[0.05] dark:focus:bg-white/10"
+                      className="rounded-xl text-[13.5px] focus:bg-black/5 dark:focus:bg-white/10"
                     >
                       {patient.full_name}
                     </SelectItem>
@@ -176,7 +176,7 @@ export default function EditAppointmentDialog({
                     <SelectItem
                       key={doctor.id}
                       value={doctor.id}
-                      className="rounded-xl text-[13.5px] focus:bg-black/[0.05] dark:focus:bg-white/10"
+                      className="rounded-xl text-[13.5px] focus:bg-black/5 dark:focus:bg-white/10"
                     >
                       {doctor.full_name}
                     </SelectItem>
@@ -228,7 +228,7 @@ export default function EditAppointmentDialog({
                     <SelectItem
                       key={option.value}
                       value={option.value}
-                      className="rounded-xl text-[13.5px] focus:bg-black/[0.05] dark:focus:bg-white/10"
+                      className="rounded-xl text-[13.5px] focus:bg-black/5 dark:focus:bg-white/10"
                     >
                       {option.label}
                     </SelectItem>
