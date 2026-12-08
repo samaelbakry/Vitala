@@ -1,5 +1,7 @@
+
 import {
   CalendarDays,
+  FileHeart,
   LayoutDashboard,
   Settings,
   Users,
@@ -25,12 +27,18 @@ export const navigation: NavigationItem[] = [
     label: "Patients",
     path: "/patients",
     icon: Users,
-     allowedRoles: ["admin", "doctor", "receptionist"],
+    allowedRoles: ["admin", "doctor", "receptionist"],
   },
   {
     label: "Appointments",
     path: "/appointments",
     icon: CalendarDays,
+    allowedRoles: ["admin", "doctor", "receptionist"],
+  },
+  {
+    label: "Medical Records",
+    path: "/medical-records",
+    icon: FileHeart,
     allowedRoles: ["admin", "doctor", "receptionist"],
   },
   {

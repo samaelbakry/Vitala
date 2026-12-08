@@ -9,6 +9,9 @@ import CreateClinicPage from "@/features/clinic/pages/CreateClinicPage";
 import DashboardPage from "@/features/dashboard/pages/DashboardPage";
 import AuthLayout from "@/features/layout/AuthLayout";
 import MainLayout from "@/features/layout/MainLayout";
+import MedicalRecordDetailsPage from "@/features/medical-records/pages/MedicalRecordDetailsPage";
+import MedicalRecordsPage from "@/features/medical-records/pages/MedicalRecordsPage";
+import MedicalVisitDetailsPage from "@/features/medical-records/pages/MedicalVisitDetailsPage";
 import PatientDetailsPage from "@/features/patients/pages/PatientDetailsPage";
 import PatientsPage from "@/features/patients/pages/PatientsPage";
 import MembershipGuard from "@/features/routes/MembershipGuard";
@@ -77,7 +80,7 @@ export const router = createBrowserRouter([
                 children: [
                   {
                     path: "/appointments",
-                    element: <AppointmentsPage/>,
+                    element: <AppointmentsPage />,
                   },
                 ],
               },
@@ -86,15 +89,27 @@ export const router = createBrowserRouter([
                 children: [
                   {
                     path: "/patients",
-                    element: <PatientsPage/>,
+                    element: <PatientsPage />,
                   },
                   {
                     path: "/patients/:patientId",
-                    element: <PatientDetailsPage/>,
+                    element: <PatientDetailsPage />,
                   },
                   {
                     path: "/doctors",
                     element: <div>Doctors Page</div>,
+                  },
+                  {
+                    path: "medical-records",
+                    element: <MedicalRecordsPage />,
+                  },
+                  {
+                    path: "medical-records/:recordId",
+                    element: <MedicalRecordDetailsPage />,
+                  },
+                  {
+                    path: "medical-records/:recordId/visits/:visitId",
+                    element: <MedicalVisitDetailsPage />,
                   },
                 ],
               },
@@ -102,10 +117,6 @@ export const router = createBrowserRouter([
               {
                 element: <RoleGuard allowedRoles={adminAndDoctor} />,
                 children: [
-                  {
-                    path: "/medical-records",
-                    element: <div>Medical Records Page</div>,
-                  },
                   {
                     path: "/prescriptions",
                     element: <div>Prescriptions Page</div>,
