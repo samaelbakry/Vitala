@@ -1,23 +1,16 @@
-
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
-
-import {
-  amendCompletedMedicalVisit,
-  completeMedicalVisit,
-  getMedicalVisitAuditLogs,
-  getMedicalVisitById,
   getMedicalVisits,
+  getMedicalVisitAuditLogs,
+  getMedicalVisitByAppointment,
+  getMedicalVisitById,
   updateMedicalVisit,
+  completeMedicalVisit,
+  amendCompletedMedicalVisit,
+  startMedicalVisit,
   voidMedicalVisit,
 } from "../services/medical-visits-services";
-
-import type {
-  MedicalVisitFormValues,
-} from "../medical-records-types";
+import type { MedicalVisitFormValues } from "../medical-visits-types";
 
 export const medicalVisitKeys = {
   all: ["medical-visits"] as const,
@@ -26,8 +19,12 @@ export const medicalVisitKeys = {
   list: (recordId: string) => [...medicalVisitKeys.lists(), recordId] as const,
   // details for a specific visit
   details: () => [...medicalVisitKeys.all, "detail"] as const,
-  detail: (visitId: string) => [...medicalVisitKeys.details(), visitId] as const,
-  audit: (visitId: string) => [...medicalVisitKeys.all, "audit", visitId] as const,
+  detail: (visitId: string) =>
+    [...medicalVisitKeys.details(), visitId] as const,
+  audit: (visitId: string) =>
+    [...medicalVisitKeys.all, "audit", visitId] as const,
+  byAppointment: (appointmentId: string) =>
+    [...medicalVisitKeys.all, "appointment", appointmentId] as const,
 };
 
 export function useMedicalVisits(recordId: string | null) {
@@ -54,7 +51,7 @@ export function useMedicalVisitAuditLogs(visitId: string | null) {
   });
 }
 
-export function useUpdateMedicalVisit(recordId: string) {
+export function useUpdateMedicalVisit() {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -66,13 +63,19 @@ export function useUpdateMedicalVisit(recordId: string) {
       values: MedicalVisitFormValues;
     }) => updateMedicalVisit(visitId, values),
 
-    onSuccess: (visit) => {
-      queryClient.invalidateQueries({
-        queryKey: medicalVisitKeys.list(recordId),
-      });
+    onSuccess: async (visit) => {
+      // Update the visit details cache immediately
+      queryClient.setQueryData(medicalVisitKeys.detail(visit.id), visit);
 
-      queryClient.invalidateQueries({
-        queryKey: medicalVisitKeys.detail(visit.id),
+      // Update the appointment-based query immediately
+      queryClient.setQueryData(
+        [...medicalVisitKeys.all, "appointment", visit.appointment_id],
+        visit,
+      );
+
+      // Refresh related medical visits queries
+      await queryClient.invalidateQueries({
+        queryKey: medicalVisitKeys.all,
       });
     },
   });
@@ -134,13 +137,8 @@ export function useVoidMedicalVisit(recordId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      visitId,
-      reason,
-    }: {
-      visitId: string;
-      reason: string;
-    }) => voidMedicalVisit(visitId, reason),
+    mutationFn: ({ visitId, reason }: { visitId: string; reason: string }) =>
+      voidMedicalVisit(visitId, reason),
 
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
@@ -155,5 +153,34 @@ export function useVoidMedicalVisit(recordId: string) {
         queryKey: medicalVisitKeys.audit(variables.visitId),
       });
     },
+  });
+}
+
+export function useStartMedicalVisit(recordId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: startMedicalVisit,
+
+    onSuccess: (visit) => {
+      queryClient.invalidateQueries({
+        queryKey: medicalVisitKeys.list(recordId),
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: medicalVisitKeys.detail(visit.id),
+      });
+      queryClient.invalidateQueries({
+        queryKey: medicalVisitKeys.byAppointment(visit.appointment_id),
+      });
+    },
+  });
+}
+
+export function useMedicalVisitByAppointment(appointmentId: string | null) {
+  return useQuery({
+    queryKey: ["medical-visits", "appointment", appointmentId],
+    queryFn: () => getMedicalVisitByAppointment(appointmentId!),
+    enabled: Boolean(appointmentId),
   });
 }

@@ -33,13 +33,19 @@ export const navigation: NavigationItem[] = [
     label: "Appointments",
     path: "/appointments",
     icon: CalendarDays,
-    allowedRoles: ["admin", "doctor", "receptionist"],
+    allowedRoles: ["admin", "receptionist"],
+  },
+  {
+    label: "Appointments",
+    path: "/doctor/appointments",
+    icon: CalendarDays,
+    allowedRoles: ["doctor"],
   },
   {
     label: "Medical Records",
     path: "/medical-records",
     icon: FileHeart,
-    allowedRoles: ["admin", "doctor", "receptionist"],
+    allowedRoles: ["admin", "receptionist"],
   },
   {
     label: "Staff",

@@ -9,9 +9,11 @@ import CreateClinicPage from "@/features/clinic/pages/CreateClinicPage";
 import DashboardPage from "@/features/dashboard/pages/DashboardPage";
 import AuthLayout from "@/features/layout/AuthLayout";
 import MainLayout from "@/features/layout/MainLayout";
+import DoctorAppointmentsPage from "@/features/doctors/pages/DoctorAppointmentsPage";
 import MedicalRecordDetailsPage from "@/features/medical-records/pages/MedicalRecordDetailsPage";
 import MedicalRecordsPage from "@/features/medical-records/pages/MedicalRecordsPage";
-import MedicalVisitDetailsPage from "@/features/medical-records/pages/MedicalVisitDetailsPage";
+import MedicalVisitDetailsPage from "@/features/medical-visits/pages/MedicalVisitDetailsPage";
+import MedicalVisitFormPage from "@/features/doctors/pages/DoctorMedicalVisitFormPage";
 import PatientDetailsPage from "@/features/patients/pages/PatientDetailsPage";
 import PatientsPage from "@/features/patients/pages/PatientsPage";
 import MembershipGuard from "@/features/routes/MembershipGuard";
@@ -23,9 +25,8 @@ import StaffPage from "@/features/staff/pages/StaffPage";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 const adminOnly: UserRole[] = ["admin"];
-const adminAndDoctor: UserRole[] = ["admin", "doctor"];
 const allRoles: UserRole[] = ["admin", "doctor", "receptionist"];
-// const adminAndReceptionist: UserRole[] = ["admin", "receptionist"];
+const adminAndReceptionist: UserRole[] = ["admin", "receptionist"];
 
 export const router = createBrowserRouter([
   {
@@ -76,11 +77,24 @@ export const router = createBrowserRouter([
                 element: <DashboardPage />,
               },
               {
-                element: <RoleGuard allowedRoles={allRoles} />,
+                element: <RoleGuard allowedRoles={adminAndReceptionist} />,
                 children: [
                   {
                     path: "/appointments",
                     element: <AppointmentsPage />,
+                  },
+                ],
+              },
+              {
+                element: <RoleGuard allowedRoles={["doctor"]} />,
+                children: [
+                  {
+                    path: "/doctor/appointments",
+                    element: <DoctorAppointmentsPage />,
+                  },
+                  {
+                    path: "/doctor/appointments/:appointmentId",
+                    element: <MedicalVisitFormPage />,
                   },
                 ],
               },
@@ -114,15 +128,6 @@ export const router = createBrowserRouter([
                 ],
               },
 
-              {
-                element: <RoleGuard allowedRoles={adminAndDoctor} />,
-                children: [
-                  {
-                    path: "/prescriptions",
-                    element: <div>Prescriptions Page</div>,
-                  },
-                ],
-              },
               {
                 element: <RoleGuard allowedRoles={adminOnly} />,
                 children: [

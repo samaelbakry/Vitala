@@ -2,7 +2,6 @@
 import { supabase } from "@/lib/supabase";
 import type { MedicalRecord, MedicalRecordWithPatient } from "../medical-records-types";
 
-
 export async function getMedicalRecords(
   clinicId: string,
   search = "",

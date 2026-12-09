@@ -24,11 +24,11 @@ import {
 } from "@/components/ui/card";
 
 import { useMedicalRecordById } from "../hooks/useMedicalRecords";
-import { useMedicalVisits } from "../hooks/useMedicalVisits";
 import { formatDate } from "@/lib/utils";
 import { getVisitStatusStyle } from "../helper";
 import { useClinicDoctors } from "@/features/patients/hooks/useClinicDoctors";
 import { useActiveClinic } from "@/features/clinic/hooks/useActiveClinic";
+import { useMedicalVisits } from "@/features/medical-visits/hooks/useMedicalVisits";
 
 export default function MedicalRecordDetailsPage() {
   const navigate = useNavigate();
@@ -287,7 +287,7 @@ export default function MedicalRecordDetailsPage() {
             <p className="text-[13.5px] font-medium tracking-[-0.01em] text-muted-foreground">
               Record created
             </p>
-            <p className="mt-3 text-xl font-semibold tracking-[-0.025em] text-foreground tabular-nums dark:text-white sm:text-2xl">
+            <p className="mt-3 text-xl font-semibold tracking-tight text-foreground tabular-nums dark:text-white sm:text-2xl">
               {formatDate(record.created_at)}
             </p>
           </CardContent>

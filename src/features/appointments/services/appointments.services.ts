@@ -6,7 +6,7 @@ import type {
   UpdateAppointmentPayload,
 } from "../appointments.type";
 
-const appointmentSelect = `
+export const appointmentSelect = `
   id,
   clinic_id,
   patient_id,

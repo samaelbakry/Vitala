@@ -71,3 +71,14 @@ export const statusStyles: Record<AppointmentStatus, string> = {
     "border-amber-500/20 bg-amber-500/10 text-amber-700 dark:border-amber-400/20 dark:bg-amber-400/15 dark:text-amber-300",
 };
 
+export interface DoctorAppointment extends Appointment {
+  patient: {
+    id: string;
+    full_name: string;
+    phone: string | null;
+    email: string | null;
+    gender: string | null;
+    date_of_birth: string | null;
+  };
+}
+
