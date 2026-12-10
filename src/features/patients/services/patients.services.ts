@@ -35,27 +35,28 @@ export async function getClinicDoctors(
 ): Promise<ClinicDoctor[]> {
   const { data, error } = await supabase
     .from("doctor_profiles")
-    .select(
-      `
-  id,
-  membership_id,
-  specialty,
-  clinic_member:clinic_members!doctor_profiles_membership_clinic_fkey (
-    role,
-    status,
-    profile:profiles!clinic_members_user_id_fkey (
-      full_name
-    )
-  )
-`,
-    )
+    .select(`
+      id,
+      clinic_id,
+      membership_id,
+      specialty,
+      license_number,
+      work_schedule,
+      created_at,
+      updated_at,
+      clinic_member:clinic_members!doctor_profiles_membership_clinic_fkey (
+        role,
+        status,
+        profile:profiles!clinic_members_user_id_fkey (
+          full_name
+        )
+      )
+    `)
     .eq("clinic_id", clinicId)
     .eq("clinic_member.role", "doctor")
     .eq("clinic_member.status", "active");
 
-  if (error) {
-    throw new Error(error.message);
-  }
+  if (error) throw new Error(error.message);
 
   return (data ?? []).flatMap((doctor) => {
     const member = Array.isArray(doctor.clinic_member)
@@ -63,16 +64,23 @@ export async function getClinicDoctors(
       : doctor.clinic_member;
 
     const profile = member?.profile;
-    const normalizedProfile = Array.isArray(profile) ? profile[0] : profile;
+    const normalizedProfile = Array.isArray(profile)
+      ? profile[0]
+      : profile;
 
     if (!normalizedProfile?.full_name) return [];
 
     return [
       {
         id: doctor.id,
+        clinic_id: doctor.clinic_id,
         membership_id: doctor.membership_id,
-        full_name: normalizedProfile.full_name,
         specialty: doctor.specialty,
+        license_number: doctor.license_number,
+        work_schedule: doctor.work_schedule,
+        created_at: doctor.created_at,
+        updated_at: doctor.updated_at,
+        full_name: normalizedProfile.full_name,
       },
     ];
   });

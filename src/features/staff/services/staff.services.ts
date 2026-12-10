@@ -15,8 +15,7 @@ export async function getClinicStaff(
       created_at,
       profile:profiles (
         id,
-        full_name,
-        avatar_url
+        full_name
       )
     `)
     .eq("clinic_id", clinicId)

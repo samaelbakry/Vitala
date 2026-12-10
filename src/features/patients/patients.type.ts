@@ -26,9 +26,14 @@ export type CreatePatientPayload = {
   notes?: string;
 };
 
-export type ClinicDoctor = {
+export interface ClinicDoctor {
   id: string;
-  full_name: string;
-  specialty: string | null;
+  clinic_id: string;
   membership_id: string;
-};
+  specialty: string | null;
+  license_number: string | null;
+  work_schedule: unknown;
+  created_at: string;
+  updated_at: string;
+  full_name: string;
+}

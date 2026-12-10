@@ -33,7 +33,7 @@ export default function ClinicalExaminationForm({ appointmentId , isEditable }: 
     const recordId = visit?.medical_record_id ?? "";
 
 
-  const updateVisit = useUpdateMedicalVisit(recordId);
+  const updateVisit = useUpdateMedicalVisit();
   const completeVisit = useCompleteMedicalVisit(recordId);
 
   function updateField(field: keyof MedicalVisitFormValues, value: string) {

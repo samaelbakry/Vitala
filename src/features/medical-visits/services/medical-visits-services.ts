@@ -3,7 +3,7 @@ import type {
   MedicalVisit,
   MedicalVisitAuditLog,
   MedicalVisitFormValues,
-} from "../medical-records-types";
+} from "../medical-visits-types";
 
 export async function getMedicalVisits(
   recordId: string,
