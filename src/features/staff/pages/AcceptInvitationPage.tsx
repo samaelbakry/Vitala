@@ -172,7 +172,7 @@ export default function AcceptInvitationPage() {
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}
                     required
-                    className="h-11 w-full rounded-xl border border-black/10 bg-white/70 px-3.5 pr-11 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 hover:bg-white/85 focus:border-primary/40 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/15 dark:border-white/10 dark:bg-white/6 dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:bg-white/8 dark:focus:border-sky-400/40 dark:focus:bg-white/[0.1] dark:focus:ring-sky-400/15"
+                    className="h-11 w-full rounded-xl border border-black/10 bg-white/70 px-3.5 pr-11 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 hover:bg-white/85 focus:border-primary/40 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/15 dark:border-white/10 dark:bg-white/6 dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:bg-white/8 dark:focus:border-sky-400/40 dark:focus:bg-white/10 dark:focus:ring-sky-400/15"
                   />
                   <button
                     type="button"
@@ -269,7 +269,7 @@ export default function AcceptInvitationPage() {
               {errorMessage}
             </p>
 
-            <div className="mt-6 rounded-2xl border border-black/5 bg-white/60 px-4 py-3 text-[12px] leading-relaxed tracking-[-0.01em] text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none">
+            <div className="mt-6 rounded-2xl border border-black/5 bg-white/60 px-4 py-3 text-[12px] leading-relaxed tracking-[-0.01em] text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/4 dark:shadow-none">
               Please verify that your invitation link hasn&apos;t expired or
               contact your clinic administrator for a new invite.
             </div>

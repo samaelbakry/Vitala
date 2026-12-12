@@ -21,12 +21,21 @@ export const appointmentSelect = `
   updated_at
 `;
 
-export async function getAppointments( clinicId: string): Promise<Appointment[]> {
-  const { data, error } = await supabase
+export async function getAppointments(
+  clinicId: string,
+  doctorId?: string,
+): Promise<Appointment[]> {
+  let query = supabase
     .from("appointments")
     .select(appointmentSelect)
     .eq("clinic_id", clinicId)
     .order("scheduled_at", { ascending: true });
+
+  if (doctorId) {
+    query = query.eq("doctor_id", doctorId);
+  }
+
+  const { data, error } = await query;
 
   if (error) throw new Error(error.message);
 

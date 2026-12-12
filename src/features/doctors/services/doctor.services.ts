@@ -42,4 +42,18 @@ export async function getDoctorAppointments(
   return (data ?? []) as unknown as DoctorAppointment[];
 }
 
+export async function getDoctorProfileByMembership(
+  clinicId: string,
+  membershipId: string,
+): Promise<{ id: string } | null> {
+  const { data, error } = await supabase
+    .from("doctor_profiles")
+    .select("id")
+    .eq("clinic_id", clinicId)
+    .eq("membership_id", membershipId)
+    .maybeSingle();
 
+  if (error) throw new Error(error.message);
+
+  return data;
+}

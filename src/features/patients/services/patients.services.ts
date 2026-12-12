@@ -89,12 +89,17 @@ export async function getClinicDoctors(
 export async function getPatients(
   clinicId: string,
   search = "",
+  doctorId?: string,
 ): Promise<Patient[]> {
   let query = supabase
     .from("patients")
     .select(patientSelect)
     .eq("clinic_id", clinicId)
     .order("created_at", { ascending: false });
+
+  if (doctorId) {
+    query = query.eq("doctor_id", doctorId);
+  }
 
   const trimmedSearch = search.trim();
 
@@ -104,9 +109,7 @@ export async function getPatients(
 
   const { data, error } = await query;
 
-  if (error) {
-    throw new Error(error.message);
-  }
+  if (error) throw new Error(error.message);
 
   return (data ?? []) as Patient[];
 }

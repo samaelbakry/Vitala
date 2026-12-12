@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import type { ClinicInvitation, InviteStaffPayload, InviteStaffResponse } from "../staff.type";
 
+
 export async function inviteStaff(
   payload: InviteStaffPayload,
 ): Promise<InviteStaffResponse> {
@@ -14,7 +15,22 @@ export async function inviteStaff(
   });
 
   if (error) {
-    throw new Error(error.message || "Failed to send invitation");
+    let serverMessage = "";
+
+    if (error.context instanceof Response) {
+      const response = await error.context.clone().json().catch(() => null);
+      serverMessage = response?.error ?? "";
+    }
+
+    console.error("Invite staff error:", {
+      message: error.message,
+      serverMessage,
+      context: error.context,
+    });
+
+    throw new Error(
+      serverMessage || error.message || "Failed to send invitation",
+    );
   }
 
   if (data?.error) {
@@ -23,6 +39,7 @@ export async function inviteStaff(
 
   return data as InviteStaffResponse;
 }
+
 
 export async function acceptStaffInvitation(invitationId: string,token: string): Promise<string> {
   const { data, error } = await supabase.rpc("accept_clinic_invitation", {
