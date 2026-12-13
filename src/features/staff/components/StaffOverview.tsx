@@ -1,11 +1,26 @@
 import { useActiveClinic } from "@/features/clinic/hooks/useActiveClinic";
 import { useClinicDoctors } from "@/features/patients/hooks/useClinicDoctors";
-import { Stethoscope, UserRound, Users, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  Stethoscope,
+  UserRound,
+  Users,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
 import { useState } from "react";
 import type { ClinicStaffMember } from "../staff.type";
 import DoctorDetail from "./DoctorDetail";
+import {
+  formatTime,
+  WEEK_DAYS,
+  type WorkSchedule,
+} from "@/features/doctors/helper";
 
-export default function StaffOverview({ staff }: { staff: ClinicStaffMember[] }) {
+export default function StaffOverview({
+  staff,
+}: {
+  staff: ClinicStaffMember[];
+}) {
   const [showDoctors, setShowDoctors] = useState(false);
   const { activeClinicId } = useActiveClinic();
 
@@ -195,19 +210,71 @@ export default function StaffOverview({ staff }: { staff: ClinicStaffMember[] })
                     </div>
 
                     <div className="mt-5 border-t border-black/5 pt-4 dark:border-white/10">
-                      <p className="mb-2 text-[11.5px] font-semibold tracking-[-0.01em] text-muted-foreground">
-                        Work schedule
-                      </p>
-
-                      {doctor.work_schedule ? (
-                        <pre className="overflow-x-auto rounded-xl border border-black/5 bg-black/3 p-3 text-[12px] leading-6 text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] dark:border-white/10 dark:bg-white/5 dark:text-white/90 dark:shadow-none">
-                          {JSON.stringify(doctor.work_schedule, null, 2)}
-                        </pre>
-                      ) : (
-                        <p className="text-[12.5px] text-muted-foreground">
-                          No work schedule configured.
+                      <div className="mb-3 flex items-center justify-between">
+                        <p className="text-[11.5px] font-semibold tracking-[-0.01em] text-muted-foreground">
+                          Work schedule
                         </p>
-                      )}
+
+                        {(() => {
+                          const schedule =
+                            doctor.work_schedule as WorkSchedule | null;
+
+                          const activeDays = WEEK_DAYS.filter(
+                            (day) => schedule?.[day]?.enabled,
+                          );
+
+                          return (
+                            <span className="rounded-full border border-brand-300/30 bg-brand-100/70 px-2.5 py-1 text-[10.5px] font-medium text-brand-800 dark:border-brand-300/20 dark:bg-brand-300/10 dark:text-brand-300">
+                              {activeDays.length} working days
+                            </span>
+                          );
+                        })()}
+                      </div>
+
+                      {(() => {
+                        const schedule =
+                          doctor.work_schedule as WorkSchedule | null;
+
+                        const activeDays = WEEK_DAYS.filter(
+                          (day) => schedule?.[day]?.enabled,
+                        );
+
+                        if (activeDays.length === 0) {
+                          return (
+                            <p className="rounded-xl border border-dashed border-black/10 p-3 text-center text-xs text-muted-foreground dark:border-white/10">
+                              No work schedule configured.
+                            </p>
+                          );
+                        }
+
+                        return (
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            {activeDays.map((day) => {
+                              const daySchedule = schedule?.[day];
+
+                              return (
+                                <div
+                                  key={day}
+                                  className="flex items-center justify-between gap-3 rounded-xl border border-black/5 bg-white/60 px-3 py-2.5 dark:border-white/[0.07] dark:bg-white/[0.025]"
+                                >
+                                  <div>
+                                    <p className="text-xs font-medium capitalize text-foreground dark:text-white">
+                                      {day}
+                                    </p>
+
+                                    <p className="mt-1 text-[10.5px] text-muted-foreground">
+                                      {formatTime(daySchedule?.start)} –{" "}
+                                      {formatTime(daySchedule?.end)}
+                                    </p>
+                                  </div>
+
+                                  <span className="size-2 rounded-full bg-brand-700 dark:bg-green-300" />
+                                </div>
+                              );
+                            })}
+                          </div>
+                        );
+                      })()}
                     </div>
                   </div>
                 ))}

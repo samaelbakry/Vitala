@@ -42,6 +42,12 @@ export const navigation: NavigationItem[] = [
     allowedRoles: ["doctor"],
   },
   {
+    label: "Settings",
+    path: "/doctor/settings",
+    icon: Settings,
+    allowedRoles: ["doctor"],
+  },
+  {
     label: "Medical Records",
     path: "/medical-records",
     icon: FileHeart,

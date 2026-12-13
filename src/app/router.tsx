@@ -23,6 +23,7 @@ import RoleGuard from "@/features/routes/RoleGuard";
 import AcceptInvitationPage from "@/features/staff/pages/AcceptInvitationPage";
 import StaffPage from "@/features/staff/pages/StaffPage";
 import { createBrowserRouter, Navigate } from "react-router-dom";
+import DoctorSettingsPage from "@/features/doctors/pages/DoctorSettingsPage";
 
 const adminOnly: UserRole[] = ["admin"];
 const allRoles: UserRole[] = ["admin", "doctor", "receptionist"];
@@ -96,6 +97,10 @@ export const router = createBrowserRouter([
                     path: "/doctor/appointments/:appointmentId",
                     element: <MedicalVisitFormPage />,
                   },
+                  {
+                    path: "/doctor/settings",
+                    element: <DoctorSettingsPage />,
+                  },
                 ],
               },
               {
@@ -108,10 +113,6 @@ export const router = createBrowserRouter([
                   {
                     path: "/patients/:patientId",
                     element: <PatientDetailsPage />,
-                  },
-                  {
-                    path: "/doctors",
-                    element: <div>Doctors Page</div>,
                   },
                   {
                     path: "medical-records",
