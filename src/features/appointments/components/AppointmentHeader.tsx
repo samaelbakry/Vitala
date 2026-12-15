@@ -1,28 +1,78 @@
-import { CalendarDays, Clock3, Search } from "lucide-react";
+import {
+  CalendarDays,
+  Clock3,
+  CheckCircle2,
+  CalendarClock,
+  Search,
+} from "lucide-react";
+
 import type { Appointment } from "../appointments.type";
+
 import AddAppointmentDialog from "./AddAppointmentDialog";
+import type { UserRole } from "@/features/auth/types/role.type";
+
 export default function AppointmentHeader({
   activeClinicId,
   appointments,
   search,
   setSearch,
+  role,
 }: {
   activeClinicId: string | null;
   appointments: Appointment[];
   search: string;
   setSearch: (value: string) => void;
+  role: UserRole;
 }) {
   const today = new Date();
 
-  const todayAppointments = appointments.filter((appointment) => {
-    const appointmentDate = new Date(appointment.scheduled_at);
+  const isSameDay = (date: string) => {
+    const appointmentDate = new Date(date);
 
     return (
       appointmentDate.getFullYear() === today.getFullYear() &&
       appointmentDate.getMonth() === today.getMonth() &&
       appointmentDate.getDate() === today.getDate()
     );
-  });
+  };
+
+  const todayAppointments = appointments.filter((appointment) =>
+    isSameDay(appointment.scheduled_at),
+  );
+
+  const upcomingAppointments = appointments.filter(
+    (appointment) =>
+      new Date(appointment.scheduled_at) > today &&
+      appointment.status !== "cancelled",
+  );
+
+  const completedAppointments = appointments.filter(
+    (appointment) => appointment.status === "completed",
+  );
+
+  const stats = [
+    {
+      label: "Total appointments",
+      value: appointments.length,
+      icon: CalendarDays,
+    },
+    {
+      label: "Today's appointments",
+      value: todayAppointments.length,
+      icon: Clock3,
+    },
+    {
+      label: "Upcoming appointments",
+      value: upcomingAppointments.length,
+      icon: CalendarClock,
+    },
+    {
+      label: "Completed appointments",
+      value: completedAppointments.length,
+      icon: CheckCircle2,
+    },
+  ];
+
   return (
     <>
       <header className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
@@ -33,22 +83,26 @@ export default function AppointmentHeader({
           </div>
 
           <h1 className="text-2xl font-semibold tracking-[-0.03em] text-foreground dark:text-white sm:text-3xl">
-            Appointments
+            {role === "doctor" ? "My Appointments" : "Appointments"}
           </h1>
 
           <p className="mt-1.5 text-[13.5px] tracking-[-0.01em] text-muted-foreground">
-            Schedule and review your clinic’s appointments.
+            {role === "doctor"
+              ? "Review your scheduled appointments and patient visits."
+              : "Schedule and manage your clinic's appointments."}
           </p>
         </div>
 
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-          {activeClinicId && <AddAppointmentDialog clinicId={activeClinicId} />}
+          {role !== "doctor" && activeClinicId && (
+            <AddAppointmentDialog clinicId={activeClinicId} />
+          )}
 
           <div className="relative w-full sm:w-64 md:w-72">
             <Search
               size={16}
               strokeWidth={1.8}
-              className="pointer-events-none text-brand-900 absolute left-3.5 top-1/2 -translate-y-1/2"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-900"
             />
 
             <input
@@ -63,19 +117,8 @@ export default function AppointmentHeader({
         </div>
       </header>
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {[
-          {
-            label: "Total appointments",
-            value: appointments.length,
-            icon: CalendarDays,
-          },
-          {
-            label: "Today's appointments",
-            value: todayAppointments.length,
-            icon: Clock3,
-          },
-        ].map((stat) => {
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => {
           const Icon = stat.icon;
 
           return (
@@ -83,14 +126,14 @@ export default function AppointmentHeader({
               key={stat.label}
               className="group relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_8px_28px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-[0_14px_36px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[0_10px_30px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:border-white/20 dark:hover:bg-white/[0.07]"
             >
-              <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-brand-300/15 blur-2xl transition-opacity duration-300 group-hover:opacity-100 dark:bg-brand-300/10" />
+              <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-brand-300/15 blur-2xl dark:bg-brand-300/10" />
 
               <div className="relative flex items-center justify-between">
                 <p className="text-[13.5px] font-medium tracking-[-0.01em] text-muted-foreground">
                   {stat.label}
                 </p>
 
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-brand-300/30 bg-brand-100/80 text-brand-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-brand-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-brand-300/30 bg-brand-100/80 text-brand-700 dark:border-white/15 dark:bg-white/10 dark:text-brand-300">
                   <Icon size={18} strokeWidth={1.75} />
                 </div>
               </div>

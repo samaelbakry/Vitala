@@ -20,6 +20,7 @@ import InfoItem from "../components/InfoItem";
 import QuickInfo from "../components/QuickInfo";
 import { usePatient } from "../hooks/usePatient";
 import { useClinicDoctors } from "../hooks/useClinicDoctors";
+import { calculateAge } from "../helper";
 
 export default function PatientDetailsPage() {
   const { patientId } = useParams();
@@ -43,11 +44,11 @@ export default function PatientDetailsPage() {
   if (isClinicPending || isPatientPending) {
     return (
       <main className="mx-auto max-w-5xl space-y-6 pb-8">
-        <div className="h-9 w-36 animate-pulse rounded-full bg-black/[0.04] dark:bg-white/[0.06]" />
-        <div className="h-52 animate-pulse rounded-3xl bg-black/[0.04] dark:bg-white/[0.06]" />
+        <div className="h-9 w-36 animate-pulse rounded-full bg-black/4 dark:bg-white/6" />
+        <div className="h-52 animate-pulse rounded-3xl bg-black/4 dark:bg-white/6" />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="h-64 animate-pulse rounded-3xl bg-black/[0.04] dark:bg-white/[0.06]" />
-          <div className="h-64 animate-pulse rounded-3xl bg-black/[0.04] dark:bg-white/[0.06]" />
+          <div className="h-64 animate-pulse rounded-3xl bg-black/4 dark:bg-white/6" />
+          <div className="h-64 animate-pulse rounded-3xl bg-black/4 dark:bg-white/6" />
         </div>
       </main>
     );
@@ -63,7 +64,6 @@ export default function PatientDetailsPage() {
           {error instanceof Error ? error.message : "Please try again."}
         </p>
         <Button
-          
           variant="ghost"
           className="mt-5 rounded-full border border-black/10 bg-white/75 px-5 text-[13px] font-medium tracking-[-0.01em] text-foreground shadow-[0_4px_12px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md transition-all hover:scale-[1.02] hover:bg-white dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15"
         >
@@ -75,7 +75,7 @@ export default function PatientDetailsPage() {
 
   if (!patient) {
     return (
-      <main className="mx-auto max-w-5xl rounded-3xl border border-white/70 bg-white/70 p-8 text-center shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]">
+      <main className="mx-auto max-w-5xl rounded-3xl border border-white/70 bg-white/70 p-8 text-center shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-white/4 dark:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]">
         <p className="text-base font-semibold tracking-[-0.01em] text-foreground dark:text-white">
           Patient not found
         </p>
@@ -83,7 +83,6 @@ export default function PatientDetailsPage() {
           This patient may have been removed or may not belong to this clinic.
         </p>
         <Button
-          
           variant="ghost"
           className="mt-5 rounded-full border border-black/10 bg-white/75 px-5 text-[13px] font-medium tracking-[-0.01em] text-foreground shadow-[0_4px_12px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md transition-all hover:scale-[1.02] hover:bg-white dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15"
         >
@@ -105,9 +104,8 @@ export default function PatientDetailsPage() {
   return (
     <main className="mx-auto max-w-5xl space-y-6 pb-8">
       <Button
-        
         variant="ghost"
-        className="h-9 w-fit rounded-full border border-black/5 bg-white/70 px-4 text-[13px] font-medium tracking-[-0.01em] text-muted-foreground shadow-[0_2px_8px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md transition-all duration-200 hover:scale-[1.02] hover:bg-white hover:text-foreground dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:bg-white/12 dark:hover:text-white"
+        className="h-9 w-fit rounded-full border border-black/5 bg-white/70 px-4 text-[13px] font-medium tracking-[-0.01em] text-muted-foreground shadow-[0_2px_8px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md transition-all duration-200 hover:scale-[1.02] hover:bg-white hover:text-foreground dark:border-white/10 dark:bg-white/6 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:bg-white/12 dark:hover:text-white"
       >
         <Link to="/patients" className="inline-flex items-center gap-2">
           <ArrowLeft size={15} strokeWidth={1.8} />
@@ -115,7 +113,7 @@ export default function PatientDetailsPage() {
         </Link>
       </Button>
 
-      <section className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 shadow-[0_12px_36px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[0_16px_44px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.08)]">
+      <section className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 shadow-[0_12px_36px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-white/4 dark:shadow-[0_16px_44px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.08)]">
         <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand-300/15 blur-3xl dark:bg-brand-300/10" />
 
         <div className="relative flex flex-col justify-between gap-5 p-5 sm:flex-row sm:items-center sm:p-7">
@@ -125,7 +123,7 @@ export default function PatientDetailsPage() {
             </div>
 
             <div className="min-w-0">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-black/5 bg-white/70 px-2.5 py-0.5 text-[11px] font-semibold tracking-tight text-brand-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-white/10 dark:bg-white/[0.06] dark:text-brand-300 dark:shadow-none">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-black/5 bg-white/70 px-2.5 py-0.5 text-[11px] font-semibold tracking-tight text-brand-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-white/10 dark:bg-white/6 dark:text-brand-300 dark:shadow-none">
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-700 dark:bg-brand-300" />
                 Patient profile
               </div>
@@ -161,7 +159,7 @@ export default function PatientDetailsPage() {
           </div>
         </div>
 
-        <div className="relative grid grid-cols-1 gap-4 border-t border-black/5 bg-black/[0.015] px-5 py-4 dark:border-white/10 dark:bg-white/[0.02] sm:grid-cols-3 sm:px-7">
+        <div className="relative grid grid-cols-1 gap-4 border-t border-black/5 bg-black/1.5 px-5 py-4 dark:border-white/10 dark:bg-white/2 sm:grid-cols-4 sm:px-7">
           <QuickInfo
             icon={<Phone size={15} strokeWidth={1.8} />}
             label="Phone"
@@ -177,11 +175,20 @@ export default function PatientDetailsPage() {
             label="Date of birth"
             value={formatDate(patient.date_of_birth)}
           />
+          <QuickInfo
+            icon={<CalendarDays size={15} strokeWidth={1.8} />}
+            label="Age"
+            value={
+              patient.date_of_birth
+                ? `${calculateAge(patient.date_of_birth)} Years old`
+                : "Not available"
+            }
+          />
         </div>
       </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-        <Card className="overflow-hidden rounded-3xl border border-white/70 bg-white/70 shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]">
+        <Card className="overflow-hidden rounded-3xl border border-white/70 bg-white/70 shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-white/4 dark:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]">
           <CardHeader className="border-b border-black/5 px-5 py-4 dark:border-white/10 sm:px-6">
             <div className="flex items-center gap-3.5">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-brand-300/30 bg-brand-100/80 text-brand-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-brand-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
@@ -228,7 +235,7 @@ export default function PatientDetailsPage() {
           </CardContent>
         </Card>
 
-        <Card className="overflow-hidden rounded-3xl border border-white/70 bg-white/70 shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]">
+        <Card className="overflow-hidden rounded-3xl border border-white/70 bg-white/70 shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-white/4 dark:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]">
           <CardHeader className="border-b border-black/5 px-5 py-4 dark:border-white/10 sm:px-6">
             <div className="flex items-center gap-3.5">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-brand-300/30 bg-brand-100/80 text-brand-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-brand-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
@@ -247,13 +254,13 @@ export default function PatientDetailsPage() {
 
           <CardContent className="p-5 sm:p-6">
             {patient.notes?.trim() ? (
-              <div className="rounded-2xl border border-black/[0.04] bg-white/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-white/[0.06] dark:bg-white/[0.03] dark:shadow-none">
+              <div className="rounded-2xl border border-black/4 bg-white/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-white/6 dark:bg-white/3 dark:shadow-none">
                 <p className="whitespace-pre-wrap wrap-break-word text-[13.5px] leading-7 tracking-[-0.01em] text-foreground/95 dark:text-white/90">
                   {patient.notes}
                 </p>
               </div>
             ) : (
-              <div className="flex min-h-32 items-center justify-center rounded-2xl border border-dashed border-black/10 bg-black/[0.015] p-5 text-center dark:border-white/10 dark:bg-white/[0.02]">
+              <div className="flex min-h-32 items-center justify-center rounded-2xl border border-dashed border-black/10 bg-black/1.5 p-5 text-center dark:border-white/10 dark:bg-white/2">
                 <p className="text-[13px] text-muted-foreground">
                   No notes have been added for this patient.
                 </p>

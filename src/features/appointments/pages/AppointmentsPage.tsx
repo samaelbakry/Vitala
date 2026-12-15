@@ -1,4 +1,3 @@
-
 import { AlertCircle, CalendarDays } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -51,9 +50,8 @@ export default function AppointmentsPage() {
     if (role !== "doctor" || !activeMembershipId) return null;
 
     return (
-      doctors.find(
-        (doctor) => doctor.membership_id === activeMembershipId,
-      )?.id ?? null
+      doctors.find((doctor) => doctor.membership_id === activeMembershipId)
+        ?.id ?? null
     );
   }, [doctors, role, activeMembershipId]);
 
@@ -94,6 +92,7 @@ export default function AppointmentsPage() {
         appointments={visibleAppointments}
         search={search}
         setSearch={setSearch}
+        role={role}
       />
 
       <section className="overflow-hidden rounded-3xl border border-white/70 bg-white/70 shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-white/4 dark:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]">
@@ -104,7 +103,7 @@ export default function AppointmentsPage() {
                 All appointments
               </h2>
 
-              <span className="rounded-full border border-brand-300/30 bg-brand-100/80 px-2.5 py-0.5 text-xs font-semibold text-brand-800 dark:border-brand-300/20 dark:bg-brand-500/15 dark:text-brand-300">
+              <span className="rounded-full border border-brand-300/30 bg-brand-100/80 px-2.5 py-0.5 text-xs font-semibold text-brand-800 dark:border-brand-300/20 dark:bg-brand-500/15 dark:text-brand-700">
                 {filteredAppointments.length}
               </span>
             </div>

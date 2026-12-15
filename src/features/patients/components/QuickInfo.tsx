@@ -7,7 +7,7 @@ export default function QuickInfo({
 }: {
   icon: ReactNode;
   label: string;
-  value: string;
+  value: string | null;
 }) {
   return (
     <div className="flex min-w-0 items-start gap-3">

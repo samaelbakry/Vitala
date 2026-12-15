@@ -37,3 +37,13 @@ export interface ClinicDoctor {
   updated_at: string;
   full_name: string;
 }
+
+export type PatientFormValues = {
+  doctorId: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  dateOfBirth: string;
+  gender: PatientGender | "";
+  notes: string;
+};

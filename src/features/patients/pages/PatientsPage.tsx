@@ -25,12 +25,12 @@ export default function PatientsPage() {
     isError,
     error,
     refetch,
-  } = usePatients(activeClinicId, search);
+  } = usePatients(activeClinicId, "");
 
   const { data: doctors = [], isPending: isDoctorsPending } = useClinicDoctors(activeClinicId ?? "");
 
   const isLoading = isClinicPending || isPatientsPending || isDoctorsPending;
- 
+
   const currentDoctorId = useMemo(() => {
     if (role !== "doctor" || !activeMembership.id) return null;
 
@@ -57,7 +57,15 @@ export default function PatientsPage() {
     return [];
   }, [patients, role, currentDoctorId]);
 
-  const filteredPatients = visiblePatients;
+  const filteredPatients = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase();
+
+    if (!normalizedSearch) return visiblePatients;
+
+    return visiblePatients.filter((patient) =>
+      patient.full_name.toLowerCase().includes(normalizedSearch),
+    );
+  }, [visiblePatients, search]);
 
   return (
     <main className="mx-auto max-w-7xl space-y-8 pb-8">
@@ -66,10 +74,10 @@ export default function PatientsPage() {
         search={search}
         setSearch={setSearch}
         patients={visiblePatients}
-        filteredPatients={filteredPatients}
+        role={role}
       />
 
-      <section className="overflow-hidden rounded-3xl border border-white/70 bg-white/70 shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]">
+      <section className="overflow-hidden rounded-3xl border border-white/70 bg-white/70 shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-white/4 dark:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]">
         <div className="flex flex-col gap-4 border-b border-black/5 p-5 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <div className="flex items-center gap-2.5">
@@ -130,7 +138,7 @@ export default function PatientsPage() {
           </div>
         ) : filteredPatients.length === 0 ? (
           <div className="flex min-h-72 flex-col items-center justify-center px-5 py-14 text-center">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-black/5 bg-white/70 shadow-[0_4px_12px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.06] dark:shadow-none">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-black/5 bg-white/70 shadow-[0_4px_12px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/6 dark:shadow-none">
               {search.trim() ? (
                 <Search
                   size={24}

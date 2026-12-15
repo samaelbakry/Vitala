@@ -82,3 +82,29 @@ export interface DoctorAppointment extends Appointment {
   };
 }
 
+export type AppointmentFormValues = {
+  patientId: string;
+  doctorId: string;
+  scheduledAt: string;
+  duration: string;
+  reason: string;
+  notes: string;
+};
+
+export type EditAppointmentFormValues = {
+  patientId: string;
+  doctorId: string;
+  scheduledAt: string;
+  durationMinutes: string;
+  status: AppointmentStatus;
+  reason: string;
+  notes: string;
+};
+
+export const statusOptions: { value: AppointmentStatus; label: string }[] = [
+  { value: "scheduled", label: "Scheduled" },
+  { value: "confirmed", label: "Confirmed" },
+  { value: "completed", label: "Completed" },
+  { value: "cancelled", label: "Cancelled" },
+  { value: "no_show", label: "No show" },
+];

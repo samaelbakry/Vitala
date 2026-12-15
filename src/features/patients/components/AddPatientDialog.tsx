@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { Plus } from "lucide-react";
 
 import { useCreatePatient } from "../hooks/useCreatePatient";
 import { useClinicDoctors } from "../hooks/useClinicDoctors";
-import type { PatientGender } from "../patients.type";
+import type { PatientFormValues, PatientGender } from "../patients.type";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -26,25 +27,37 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
-const genderOptions: { value: PatientGender; label: string }[] = [
-  { value: "female", label: "Female" },
-  { value: "male", label: "Male" },
-];
-
-const initialForm = {
+const defaultValues: PatientFormValues = {
   doctorId: "",
   fullName: "",
   phone: "",
   email: "",
   dateOfBirth: "",
-  gender: "" as PatientGender | "",
+  gender: "",
   notes: "",
 };
 
+const genderOptions: { value: PatientGender; label: string }[] = [
+  { value: "female", label: "Female" },
+  { value: "male", label: "Male" },
+];
+
+const fieldClassName =
+  "h-10 w-full rounded-xl border-black/10 bg-white/65 px-3 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 hover:bg-white/80 focus-visible:border-primary/40 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-primary/15 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:bg-white/[0.08] dark:focus-visible:border-sky-400/40 dark:focus-visible:bg-white/[0.1] dark:focus-visible:ring-sky-400/15";
+
+const selectContentClassName =
+  "rounded-2xl border border-white/70 bg-white/90 p-1 text-foreground shadow-[0_18px_44px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-neutral-900/90 dark:text-white dark:shadow-[0_18px_52px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.1)]";
+
+const selectItemClassName =
+  "rounded-xl py-2 text-[13.5px] tracking-[-0.01em] transition-colors focus:bg-black/[0.05] dark:focus:bg-white/10";
+
+const labelClassName =
+  "block text-[12.5px] font-medium tracking-[-0.01em] text-foreground/90 dark:text-white/90";
+
 export default function AddPatientDialog({ clinicId }: { clinicId: string }) {
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState(initialForm);
   const createPatient = useCreatePatient();
+
   const {
     data: doctors = [],
     isPending: isDoctorsPending,
@@ -52,27 +65,32 @@ export default function AddPatientDialog({ clinicId }: { clinicId: string }) {
     error: doctorsError,
   } = useClinicDoctors(clinicId);
 
-  function updateField(field: keyof typeof initialForm, value: string) {
-    setForm((current) => ({ ...current, [field]: value }));
-  }
+  const {
+    register,
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<PatientFormValues>({
+    defaultValues,
+    mode: "onSubmit",
+  });
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
+  function onSubmit(values: PatientFormValues) {
     createPatient.mutate(
       {
         clinicId,
-        doctorId: form.doctorId,
-        fullName: form.fullName,
-        phone: form.phone,
-        email: form.email,
-        dateOfBirth: form.dateOfBirth,
-        gender: form.gender || null,
-        notes: form.notes,
+        doctorId: values.doctorId,
+        fullName: values.fullName,
+        phone: values.phone,
+        email: values.email,
+        dateOfBirth: values.dateOfBirth,
+        gender: values.gender || null,
+        notes: values.notes,
       },
       {
         onSuccess: () => {
-          setForm(initialForm);
+          reset(defaultValues);
           setOpen(false);
         },
       },
@@ -84,6 +102,7 @@ export default function AddPatientDialog({ clinicId }: { clinicId: string }) {
 
     if (!nextOpen) {
       createPatient.reset();
+      reset(defaultValues);
     }
   }
 
@@ -92,179 +111,180 @@ export default function AddPatientDialog({ clinicId }: { clinicId: string }) {
       <DialogTrigger>
         <Button
           type="button"
-          className="gap-2 rounded-full bg-primary/90 px-5 text-[13.5px] font-medium tracking-[-0.01em] text-primary-foreground shadow-[0_8px_20px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-md transition-all duration-200 hover:scale-[1.02] hover:bg-primary active:scale-[0.98] dark:shadow-[0_8px_24px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.2)]"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary/90 px-5 text-[13.5px] font-medium tracking-[-0.01em] text-primary-foreground shadow-[0_8px_20px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-md backdrop-saturate-150 transition-all duration-200 hover:scale-[1.02] hover:bg-primary active:scale-[0.98] dark:shadow-[0_8px_24px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.2)] sm:w-auto"
         >
           <Plus size={16} strokeWidth={2} />
-          Add patient
+          <span>Add patient</span>
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl border border-white/60 bg-white/80 p-5 text-foreground shadow-[0_24px_60px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/15 dark:bg-neutral-950/80 dark:shadow-[0_24px_70px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.1)] sm:max-w-xl sm:p-7">
-        <DialogHeader className="space-y-1.5 text-left">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl border border-white/70 bg-white/80 p-5 text-foreground shadow-[0_24px_60px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/15 dark:bg-neutral-950/80 dark:shadow-[0_24px_70px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.1)] sm:max-w-xl sm:p-7">
+        <DialogHeader className="space-y-1.5 border-b border-black/5 pb-4 text-left dark:border-white/10">
           <DialogTitle className="text-lg font-semibold tracking-[-0.02em] text-foreground dark:text-white">
             Add new patient
           </DialogTitle>
           <DialogDescription className="text-[13px] tracking-[-0.01em] text-muted-foreground">
-            Enter the patient’s details. Only the full name is required.
+            Enter the patient’s details. Full name and assigned doctor are
+            required.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="mt-2 space-y-4">
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-4 space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
-              <Label
-                htmlFor="patient-full-name"
-                className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85"
-              >
+              <Label htmlFor="patient-full-name" className={labelClassName}>
                 Full name
               </Label>
               <Input
                 id="patient-full-name"
-                value={form.fullName}
-                onChange={(event) =>
-                  updateField("fullName", event.target.value)
-                }
+                {...register("fullName", {
+                  required: "Full name is required",
+                  minLength: {
+                    value: 2,
+                    message: "Name must be at least 2 characters",
+                  },
+                })}
                 placeholder="Enter full name"
-                required
                 autoFocus
-                className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/30 dark:border-white/10 dark:bg-white/6 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                className={fieldClassName}
               />
+              {errors.fullName && (
+                <p
+                  className="text-[12px] font-medium text-rose-600 dark:text-rose-400"
+                  role="alert"
+                >
+                  {errors.fullName.message}
+                </p>
+              )}
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="patient-phone"
-                className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85"
-              >
+              <Label htmlFor="patient-phone" className={labelClassName}>
                 Phone
               </Label>
               <Input
                 id="patient-phone"
                 type="tel"
-                value={form.phone}
-                onChange={(event) => updateField("phone", event.target.value)}
+                {...register("phone")}
                 placeholder="Phone number"
-                className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/30 dark:border-white/10 dark:bg-white/6 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                className={fieldClassName}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="patient-email"
-                className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85"
-              >
+              <Label htmlFor="patient-email" className={labelClassName}>
                 Email
               </Label>
               <Input
                 id="patient-email"
                 type="email"
-                value={form.email}
-                onChange={(event) => updateField("email", event.target.value)}
+                {...register("email")}
                 placeholder="name@example.com"
-                className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/30 dark:border-white/10 dark:bg-white/6 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                className={fieldClassName}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="patient-date-of-birth"
-                className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85"
-              >
+              <Label htmlFor="patient-date-of-birth" className={labelClassName}>
                 Date of birth
               </Label>
               <Input
                 id="patient-date-of-birth"
                 type="date"
-                value={form.dateOfBirth}
-                onChange={(event) =>
-                  updateField("dateOfBirth", event.target.value)
-                }
-                className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all focus-visible:ring-2 focus-visible:ring-primary/30 dark:border-white/10 dark:bg-white/6 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                {...register("dateOfBirth")}
+                className={fieldClassName}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="patient-gender"
-                className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85"
-              >
+              <Label htmlFor="patient-gender" className={labelClassName}>
                 Gender
               </Label>
-              <Select
-                value={
-                  genderOptions.find((g) => g.value === form.gender)?.label ??
-                  ""
-                }
-                onValueChange={(value) =>
-                  updateField("gender", value as PatientGender)
-                }
-                disabled={createPatient.isPending}
-              >
-                <SelectTrigger
-                  id="patient-gender"
-                  className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all focus:ring-2 focus:ring-primary/30 dark:border-white/10 dark:bg-white/6 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                >
-                  <SelectValue placeholder="Select gender" />
-                </SelectTrigger>
-                <SelectContent className="rounded-2xl border border-white/60 bg-white/85 shadow-[0_16px_40px_rgba(15,23,42,0.14)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-neutral-900/85 dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)]">
-                  {genderOptions.map((option) => (
-                    <SelectItem
-                      key={option.value}
-                      value={option.value}
-                      className="rounded-xl text-[13.5px] focus:bg-black/5 dark:focus:bg-white/10"
+              <Controller
+                name="gender"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={createPatient.isPending}
+                  >
+                    <SelectTrigger
+                      id="patient-gender"
+                      className={fieldClassName}
                     >
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                      <SelectValue placeholder="Select gender" />
+                    </SelectTrigger>
+                    <SelectContent className={selectContentClassName}>
+                      {genderOptions.map((option) => (
+                        <SelectItem
+                          key={option.value}
+                          value={option.value}
+                          className={selectItemClassName}
+                        >
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">
-              <Label
-                htmlFor="patient-doctor"
-                className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85"
-              >
+              <Label htmlFor="edit-patient-doctor" className={labelClassName}>
                 Assigned doctor
               </Label>
-              <Select
-                value={
-                  doctors.find((d) => d.id === form.doctorId)?.full_name ?? ""
-                }
-                onValueChange={(value) =>
-                  updateField("doctorId", value as string)
-                }
-                disabled={
-                  isDoctorsPending ||
-                  doctors.length === 0 ||
-                  createPatient.isPending
-                }
-              >
-                <SelectTrigger
-                  id="patient-doctor"
-                  className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all focus:ring-2 focus:ring-primary/30 dark:border-white/10 dark:bg-white/6 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                >
-                  <SelectValue
-                    placeholder={
-                      isDoctorsPending
-                        ? "Loading doctors..."
-                        : "Select a doctor"
+              <Controller
+                name="doctorId"
+                control={control}
+                rules={{ required: "Please select a doctor" }}
+                render={({ field }) => (
+                  <Select
+                    value={
+                      doctors.find((doctor) => doctor.id === field.value)
+                        ?.full_name ?? ""
                     }
-                  />
-                </SelectTrigger>
-                <SelectContent className="rounded-2xl border border-white/60 bg-white/85 shadow-[0_16px_40px_rgba(15,23,42,0.14)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-neutral-900/85 dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)]">
-                  {doctors.map((doctor) => (
-                    <SelectItem
-                      key={doctor.id}
-                      value={doctor.id}
-                      className="rounded-xl text-[13.5px] focus:bg-black/5 dark:focus:bg-white/10"
+                    onValueChange={(doctorName) => {
+                      const selectedDoctor = doctors.find(
+                        (doctor) => doctor.full_name === doctorName,
+                      );
+
+                      field.onChange(selectedDoctor?.id ?? "");
+                    }}
+                    disabled={createPatient.isPending}
+                  >
+                    <SelectTrigger
+                      id="edit-patient-doctor"
+                      className={fieldClassName}
                     >
-                      {doctor.full_name}
-                      {doctor.specialty ? ` — ${doctor.specialty}` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                      <SelectValue
+                        placeholder={
+                          isDoctorsPending
+                            ? "Loading doctors..."
+                            : "Select doctor"
+                        }
+                      />
+                    </SelectTrigger>
+
+                    <SelectContent className={selectContentClassName}>
+                      {doctors.map((doctor) => (
+                        <SelectItem key={doctor.id} value={doctor.full_name}>
+                          {doctor.full_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.doctorId && (
+                <p
+                  className="text-[12px] font-medium text-rose-600 dark:text-rose-400"
+                  role="alert"
+                >
+                  {errors.doctorId.message}
+                </p>
+              )}
 
               {isDoctorsError && (
                 <p
@@ -283,19 +303,15 @@ export default function AddPatientDialog({ clinicId }: { clinicId: string }) {
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">
-              <Label
-                htmlFor="patient-notes"
-                className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85"
-              >
+              <Label htmlFor="patient-notes" className={labelClassName}>
                 Notes
               </Label>
               <Textarea
                 id="patient-notes"
-                value={form.notes}
-                onChange={(event) => updateField("notes", event.target.value)}
+                {...register("notes")}
                 placeholder="Additional patient information"
                 rows={3}
-                className="rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/30 dark:border-white/10 dark:bg-white/6 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                className="min-h-24 w-full resize-y rounded-xl border-black/10 bg-white/65 px-3 py-2.5 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 hover:bg-white/80 focus-visible:border-primary/40 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-primary/15 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:bg-white/[0.08] dark:focus-visible:border-sky-400/40 dark:focus-visible:bg-white/[0.1] dark:focus-visible:ring-sky-400/15"
               />
             </div>
           </div>
@@ -309,13 +325,13 @@ export default function AddPatientDialog({ clinicId }: { clinicId: string }) {
             </div>
           )}
 
-          <DialogFooter className="mt-6 flex-col-reverse gap-2 border-t border-black/5 pt-4 dark:border-white/10 sm:flex-row sm:justify-end sm:gap-2.5">
+          <DialogFooter className="mt-6 flex-col-reverse gap-2 border-t border-black/5 pt-4 dark:border-white/10 sm:flex-row sm:items-center sm:justify-end sm:gap-2.5">
             <Button
               type="button"
               variant="ghost"
               onClick={() => handleOpenChange(false)}
               disabled={createPatient.isPending}
-              className="w-full rounded-full border border-black/10 bg-white/60 px-5 text-[13.5px] font-medium tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all hover:bg-white/90 dark:border-white/10 dark:bg-white/6 dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:bg-white/15 sm:w-auto"
+              className="h-10 w-full rounded-full border border-black/10 bg-white/60 px-5 text-[13.5px] font-medium tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all hover:bg-white/90 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:bg-white/15 sm:w-auto"
             >
               Cancel
             </Button>
@@ -324,10 +340,9 @@ export default function AddPatientDialog({ clinicId }: { clinicId: string }) {
               disabled={
                 createPatient.isPending ||
                 isDoctorsPending ||
-                doctors.length === 0 ||
-                !form.doctorId
+                doctors.length === 0
               }
-              className="w-full rounded-full bg-primary/90 px-6 text-[13.5px] font-medium tracking-[-0.01em] text-primary-foreground shadow-[0_8px_20px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-md transition-all duration-200 hover:bg-primary active:scale-[0.98] disabled:opacity-50 dark:shadow-[0_8px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] sm:w-auto"
+              className="h-10 w-full rounded-full bg-primary/90 px-6 text-[13.5px] font-medium tracking-[-0.01em] text-primary-foreground shadow-[0_8px_20px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-md transition-all duration-200 hover:bg-primary active:scale-[0.98] disabled:opacity-50 dark:shadow-[0_8px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] sm:w-auto"
             >
               {createPatient.isPending ? "Adding..." : "Add patient"}
             </Button>

@@ -1,9 +1,11 @@
-import { useEffect, useState, type FormEvent } from "react";
 
-import { useUpdateAppointment } from "../hooks/useUpdateAppointment";
-import { usePatients } from "@/features/patients/hooks/usePatients";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+
 import { useClinicDoctors } from "@/features/patients/hooks/useClinicDoctors";
-import type { Appointment, AppointmentStatus } from "../appointments.type";
+import { usePatients } from "@/features/patients/hooks/usePatients";
+import { statusOptions, type Appointment, type EditAppointmentFormValues } from "../appointments.type";
+import { useUpdateAppointment } from "../hooks/useUpdateAppointment";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -26,19 +28,14 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
-const statusOptions: { value: AppointmentStatus; label: string }[] = [
-  { value: "scheduled", label: "Scheduled" },
-  { value: "confirmed", label: "Confirmed" },
-  { value: "completed", label: "Completed" },
-  { value: "cancelled", label: "Cancelled" },
-  { value: "no_show", label: "No show" },
-];
 
 function toDateTimeLocal(value: string) {
   const date = new Date(value);
   const offset = date.getTimezoneOffset();
 
-  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 16);
+  return new Date(date.getTime() - offset * 60_000)
+    .toISOString()
+    .slice(0, 16);
 }
 
 export default function EditAppointmentDialog({
@@ -49,22 +46,27 @@ export default function EditAppointmentDialog({
   clinicId: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [patientId, setPatientId] = useState(appointment.patient_id);
-  const [doctorId, setDoctorId] = useState(appointment.doctor_id);
-  const [scheduledAt, setScheduledAt] = useState(
-    toDateTimeLocal(appointment.scheduled_at),
-  );
-  const [durationMinutes, setDurationMinutes] = useState(
-    String(appointment.duration_minutes),
-  );
-  const [status, setStatus] = useState<AppointmentStatus>(appointment.status);
-  const [reason, setReason] = useState(appointment.reason ?? "");
-  const [notes, setNotes] = useState(appointment.notes ?? "");
 
-  const { data: patients = [], isPending: patientsPending } = usePatients(
-    clinicId,
-    "",
-  );
+  const {
+    register,
+    control,
+    handleSubmit,
+    reset,
+  } = useForm<EditAppointmentFormValues>({
+    defaultValues: {
+      patientId: appointment.patient_id,
+      doctorId: appointment.doctor_id,
+      scheduledAt: toDateTimeLocal(appointment.scheduled_at),
+      durationMinutes: String(appointment.duration_minutes),
+      status: appointment.status,
+      reason: appointment.reason ?? "",
+      notes: appointment.notes ?? "",
+    },
+  });
+
+  const { data: patients = [], isPending: patientsPending } =
+    usePatients(clinicId, "");
+
   const { data: doctors = [], isPending: doctorsPending } =
     useClinicDoctors(clinicId);
 
@@ -73,38 +75,37 @@ export default function EditAppointmentDialog({
   useEffect(() => {
     if (!open) return;
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPatientId(appointment.patient_id);
-    setDoctorId(appointment.doctor_id);
-    setScheduledAt(toDateTimeLocal(appointment.scheduled_at));
-    setDurationMinutes(String(appointment.duration_minutes));
-    setStatus(appointment.status);
-    setReason(appointment.reason ?? "");
-    setNotes(appointment.notes ?? "");
-  }, [open, appointment]);
+    reset({
+      patientId: appointment.patient_id,
+      doctorId: appointment.doctor_id,
+      scheduledAt: toDateTimeLocal(appointment.scheduled_at),
+      durationMinutes: String(appointment.duration_minutes),
+      status: appointment.status,
+      reason: appointment.reason ?? "",
+      notes: appointment.notes ?? "",
+    });
+  }, [open, appointment, reset]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
+  const onSubmit = (values: EditAppointmentFormValues) => {
     updateAppointment.mutate(
       {
         clinicId,
         appointmentId: appointment.id,
         values: {
-          patientId,
-          doctorId,
-          scheduledAt: new Date(scheduledAt).toISOString(),
-          durationMinutes: Number(durationMinutes),
-          status,
-          reason,
-          notes,
+          patientId: values.patientId,
+          doctorId: values.doctorId,
+          scheduledAt: new Date(values.scheduledAt).toISOString(),
+          durationMinutes: Number(values.durationMinutes),
+          status: values.status,
+          reason: values.reason,
+          notes: values.notes,
         },
       },
       {
         onSuccess: () => setOpen(false),
       },
     );
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -129,71 +130,100 @@ export default function EditAppointmentDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="mt-2 space-y-4">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="mt-2 space-y-4"
+        >
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
             <div className="space-y-1.5">
               <Label className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85">
                 Patient
               </Label>
-              <Select
-                value={
-                  patients.find((p) => p.id === patientId)?.full_name ?? ""
-                }
-                onValueChange={(value) => setPatientId(value as string)}
-                disabled={patientsPending || updateAppointment.isPending}
-              >
-                <SelectTrigger className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all focus:ring-2 focus:ring-primary/30 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-                  <SelectValue placeholder="Select patient" />
-                </SelectTrigger>
-                <SelectContent className="rounded-2xl border border-white/60 bg-white/85 shadow-[0_16px_40px_rgba(15,23,42,0.14)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-neutral-900/85 dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)]">
-                  {patients.map((patient) => (
-                    <SelectItem
-                      key={patient.id}
-                      value={patient.id}
-                      className="rounded-xl text-[13.5px] focus:bg-black/5 dark:focus:bg-white/10"
-                    >
-                      {patient.full_name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+
+              <Controller
+                name="patientId"
+                control={control}
+                rules={{ required: "Please select a patient" }}
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={patientsPending || updateAppointment.isPending}
+                  >
+                    <SelectTrigger className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all focus:ring-2 focus:ring-primary/30 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                      <SelectValue placeholder="Select patient">
+                        {patients.find(
+                          (patient) => patient.id === field.value,
+                        )?.full_name}
+                      </SelectValue>
+                    </SelectTrigger>
+
+                    <SelectContent className="rounded-2xl border border-white/60 bg-white/85 shadow-[0_16px_40px_rgba(15,23,42,0.14)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-neutral-900/85 dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)]">
+                      {patients.map((patient) => (
+                        <SelectItem
+                          key={patient.id}
+                          value={patient.id}
+                          className="rounded-xl text-[13.5px] focus:bg-black/5 dark:focus:bg-white/10"
+                        >
+                          {patient.full_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
 
             <div className="space-y-1.5">
               <Label className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85">
                 Doctor
               </Label>
-              <Select
-                value={doctors.find((d) => d.id === doctorId)?.full_name ?? ""}
-                onValueChange={(value) => setDoctorId(value as string)}
-                disabled={doctorsPending || updateAppointment.isPending}
-              >
-                <SelectTrigger className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all focus:ring-2 focus:ring-primary/30 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-                  <SelectValue placeholder="Select doctor" />
-                </SelectTrigger>
-                <SelectContent className="rounded-2xl border border-white/60 bg-white/85 shadow-[0_16px_40px_rgba(15,23,42,0.14)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-neutral-900/85 dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)]">
-                  {doctors.map((doctor) => (
-                    <SelectItem
-                      key={doctor.id}
-                      value={doctor.id}
-                      className="rounded-xl text-[13.5px] focus:bg-black/5 dark:focus:bg-white/10"
-                    >
-                      {doctor.full_name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+
+              <Controller
+                name="doctorId"
+                control={control}
+                rules={{ required: "Please select a doctor" }}
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={doctorsPending || updateAppointment.isPending}
+                  >
+                    <SelectTrigger className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all focus:ring-2 focus:ring-primary/30 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                      <SelectValue placeholder="Select doctor">
+                        {doctors.find(
+                          (doctor) => doctor.id === field.value,
+                        )?.full_name}
+                      </SelectValue>
+                    </SelectTrigger>
+
+                    <SelectContent className="rounded-2xl border border-white/60 bg-white/85 shadow-[0_16px_40px_rgba(15,23,42,0.14)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-neutral-900/85 dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)]">
+                      {doctors.map((doctor) => (
+                        <SelectItem
+                          key={doctor.id}
+                          value={doctor.id}
+                          className="rounded-xl text-[13.5px] focus:bg-black/5 dark:focus:bg-white/10"
+                        >
+                          {doctor.full_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
 
             <div className="space-y-1.5">
               <Label className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85">
                 Date and time
               </Label>
+
               <Input
                 type="datetime-local"
-                value={scheduledAt}
-                onChange={(event) => setScheduledAt(event.target.value)}
                 required
+                {...register("scheduledAt", {
+                  required: "Please select a date and time",
+                })}
                 className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all focus-visible:ring-2 focus-visible:ring-primary/30 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
               />
             </div>
@@ -202,12 +232,18 @@ export default function EditAppointmentDialog({
               <Label className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85">
                 Duration (minutes)
               </Label>
+
               <Input
                 type="number"
                 min={1}
-                value={durationMinutes}
-                onChange={(event) => setDurationMinutes(event.target.value)}
                 required
+                {...register("durationMinutes", {
+                  required: "Duration is required",
+                  min: {
+                    value: 1,
+                    message: "Duration must be at least 1 minute",
+                  },
+                })}
                 className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all focus-visible:ring-2 focus-visible:ring-primary/30 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
               />
             </div>
@@ -216,34 +252,42 @@ export default function EditAppointmentDialog({
               <Label className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85">
                 Status
               </Label>
-              <Select
-                value={status}
-                onValueChange={(value) => setStatus(value as AppointmentStatus)}
-              >
-                <SelectTrigger className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all focus:ring-2 focus:ring-primary/30 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-                  <SelectValue placeholder="Select status" />
-                </SelectTrigger>
-                <SelectContent className="rounded-2xl border border-white/60 bg-white/85 shadow-[0_16px_40px_rgba(15,23,42,0.14)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-neutral-900/85 dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)]">
-                  {statusOptions.map((option) => (
-                    <SelectItem
-                      key={option.value}
-                      value={option.value}
-                      className="rounded-xl text-[13.5px] focus:bg-black/5 dark:focus:bg-white/10"
-                    >
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+
+              <Controller
+                name="status"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all focus:ring-2 focus:ring-primary/30 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+
+                    <SelectContent className="rounded-2xl border border-white/60 bg-white/85 shadow-[0_16px_40px_rgba(15,23,42,0.14)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-neutral-900/85 dark:shadow-[0_16px_48px_rgba(0,0,0,0.5)]">
+                      {statusOptions.map((option) => (
+                        <SelectItem
+                          key={option.value}
+                          value={option.value}
+                          className="rounded-xl text-[13.5px] focus:bg-black/5 dark:focus:bg-white/10"
+                        >
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">
               <Label className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85">
                 Reason
               </Label>
+
               <Input
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
+                {...register("reason")}
                 className="h-10 rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/30 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
               />
             </div>
@@ -252,9 +296,9 @@ export default function EditAppointmentDialog({
               <Label className="text-[12.5px] font-medium tracking-[-0.01em] text-foreground/85 dark:text-white/85">
                 Notes
               </Label>
+
               <Textarea
-                value={notes}
-                onChange={(event) => setNotes(event.target.value)}
+                {...register("notes")}
                 rows={3}
                 className="rounded-xl border-black/10 bg-white/60 text-[13.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/30 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
               />
@@ -280,6 +324,7 @@ export default function EditAppointmentDialog({
             >
               Cancel
             </Button>
+
             <Button
               type="submit"
               disabled={updateAppointment.isPending}
