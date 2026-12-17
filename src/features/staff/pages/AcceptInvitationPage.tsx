@@ -1,5 +1,7 @@
-import { useEffect, useState, type FormEvent } from "react";
+
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useForm } from "react-hook-form";
 import {
   AlertCircle,
   ArrowRight,
@@ -10,10 +12,16 @@ import {
   Loader2,
   MailWarning,
 } from "lucide-react";
+
 import { supabase } from "@/lib/supabase";
 import { acceptStaffInvitation } from "../services/invitations.services";
 
-type InvitationStatus = "form" | "loading" | "success" | "error";
+type InvitationStatus = "form" | "success" | "error";
+
+interface AcceptInvitationFormValues {
+  password: string;
+  confirmPassword: string;
+}
 
 export default function AcceptInvitationPage() {
   const [searchParams] = useSearchParams();
@@ -21,42 +29,40 @@ export default function AcceptInvitationPage() {
   const invitationId = searchParams.get("invitation_id");
   const token = searchParams.get("token");
 
-  const [status, setStatus] = useState<InvitationStatus>("form");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [status, setStatus] = useState<InvitationStatus>(
+    invitationId && token ? "form" : "error",
+  );
+
+  const [errorMessage, setErrorMessage] = useState(
+    invitationId && token
+      ? ""
+      : "The invitation link is invalid or incomplete.",
+  );
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  useEffect(() => {
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<AcceptInvitationFormValues>({
+    defaultValues: {
+      password: "",
+      confirmPassword: "",
+    },
+  });
+
+  async function onSubmit(values: AcceptInvitationFormValues) {
     if (!invitationId || !token) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setErrorMessage("The invitation link is invalid or incomplete.");
       setStatus("error");
-    }
-  }, [invitationId, token]);
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (!invitationId || !token) {
-      setErrorMessage("The invitation link is invalid or incomplete.");
-      setStatus("error");
-      return;
-    }
-
-    if (!password.trim()) {
-      setErrorMessage("Please enter a password.");
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setErrorMessage("Passwords do not match.");
       return;
     }
 
     setErrorMessage("");
-    setStatus("loading");
 
     try {
       const {
@@ -71,7 +77,7 @@ export default function AcceptInvitationPage() {
       }
 
       const { error: passwordError } = await supabase.auth.updateUser({
-        password,
+        password: values.password,
       });
 
       if (passwordError) {
@@ -79,6 +85,8 @@ export default function AcceptInvitationPage() {
       }
 
       await acceptStaffInvitation(invitationId, token);
+
+      reset();
       setStatus("success");
     } catch (error) {
       setErrorMessage(
@@ -86,7 +94,6 @@ export default function AcceptInvitationPage() {
           ? error.message
           : "Something went wrong while accepting the invitation.",
       );
-      setStatus("form");
     }
   }
 
@@ -101,6 +108,7 @@ export default function AcceptInvitationPage() {
       <div className="pointer-events-none fixed left-1/2 top-1/2 h-112 w-md -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-400/10 blur-3xl dark:bg-teal-500/10" />
 
       <section className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-white/75 bg-white/80 p-6 shadow-[0_24px_60px_rgba(15,23,42,0.09),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/15 dark:bg-neutral-950/75 dark:shadow-[0_28px_72px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.1)] sm:rounded-[32px] sm:p-8">
+
         {status === "form" && (
           <div className="space-y-6">
             <div className="text-center">
@@ -118,7 +126,7 @@ export default function AcceptInvitationPage() {
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-1.5">
                 <label
                   htmlFor="password"
@@ -133,11 +141,17 @@ export default function AcceptInvitationPage() {
                     type={showPassword ? "text" : "password"}
                     autoComplete="new-password"
                     placeholder="Enter a strong password"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    required
+                    disabled={isSubmitting}
+                    {...register("password", {
+                      required: "Please enter a password.",
+                      minLength: {
+                        value: 8,
+                        message: "Password must be at least 8 characters.",
+                      },
+                    })}
                     className="h-11 w-full rounded-xl border border-black/10 bg-white/70 px-3.5 pr-11 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 hover:bg-white/85 focus:border-primary/40 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/15 dark:border-white/10 dark:bg-white/6 dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:bg-white/8 dark:focus:border-sky-400/40 dark:focus:bg-white/10 dark:focus:ring-sky-400/15"
                   />
+
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
@@ -153,6 +167,12 @@ export default function AcceptInvitationPage() {
                     )}
                   </button>
                 </div>
+
+                {errors.password && (
+                  <p className="text-xs text-rose-600 dark:text-rose-300">
+                    {errors.password.message}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-1.5">
@@ -169,14 +189,21 @@ export default function AcceptInvitationPage() {
                     type={showConfirmPassword ? "text" : "password"}
                     autoComplete="new-password"
                     placeholder="Re-enter your password"
-                    value={confirmPassword}
-                    onChange={(event) => setConfirmPassword(event.target.value)}
-                    required
+                    disabled={isSubmitting}
+                    {...register("confirmPassword", {
+                      required: "Please confirm your password.",
+                      validate: (value) =>
+                        value === getValues("password") ||
+                        "Passwords do not match.",
+                    })}
                     className="h-11 w-full rounded-xl border border-black/10 bg-white/70 px-3.5 pr-11 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 hover:bg-white/85 focus:border-primary/40 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/15 dark:border-white/10 dark:bg-white/6 dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:bg-white/8 dark:focus:border-sky-400/40 dark:focus:bg-white/10 dark:focus:ring-sky-400/15"
                   />
+
                   <button
                     type="button"
-                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    onClick={() =>
+                      setShowConfirmPassword((prev) => !prev)
+                    }
                     aria-label={
                       showConfirmPassword ? "Hide password" : "Show password"
                     }
@@ -189,6 +216,12 @@ export default function AcceptInvitationPage() {
                     )}
                   </button>
                 </div>
+
+                {errors.confirmPassword && (
+                  <p className="text-xs text-rose-600 dark:text-rose-300">
+                    {errors.confirmPassword.message}
+                  </p>
+                )}
               </div>
 
               {errorMessage && (
@@ -203,16 +236,26 @@ export default function AcceptInvitationPage() {
 
               <button
                 type="submit"
-                className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary/90 px-5 text-[13.5px] font-medium tracking-[-0.01em] text-primary-foreground shadow-[0_10px_24px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-md transition-all duration-200 hover:scale-[1.01] hover:bg-primary active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 dark:shadow-[0_10px_28px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)]"
+                disabled={isSubmitting}
+                className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary/90 px-5 text-[13.5px] font-medium tracking-[-0.01em] text-primary-foreground shadow-[0_10px_24px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-md transition-all duration-200 hover:scale-[1.01] hover:bg-primary active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 dark:shadow-[0_10px_28px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)]"
               >
-                <span>Set password and accept invitation</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={1.85} />
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Setting password...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Set password and accept invitation</span>
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.85} />
+                  </>
+                )}
               </button>
             </form>
           </div>
         )}
 
-        {status === "loading" && (
+        {isSubmitting && (
           <div className="py-6 text-center">
             <div className="relative mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/80 bg-white/80 text-brand-700 shadow-[0_8px_24px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-sky-300 dark:shadow-[0_10px_28px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]">
               <Loader2 className="h-7 w-7 animate-spin" strokeWidth={1.9} />

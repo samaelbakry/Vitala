@@ -77,9 +77,9 @@ export default function CreateClinicPage() {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-10 text-foreground antialiased selection:bg-primary/20 selection:text-primary sm:px-6">
-      <div className="pointer-events-none fixed -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-sky-400/15 blur-3xl dark:bg-sky-500/15" />
-      <div className="pointer-events-none fixed -bottom-32 -right-32 h-[28rem] w-[28rem] rounded-full bg-indigo-400/15 blur-3xl dark:bg-indigo-500/15" />
-      <div className="pointer-events-none fixed left-1/2 top-1/2 h-[22rem] w-[22rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-400/10 blur-3xl dark:bg-teal-500/10" />
+      <div className="pointer-events-none fixed -left-32 -top-32 h-112 w-md rounded-full bg-sky-400/15 blur-3xl dark:bg-sky-500/15" />
+      <div className="pointer-events-none fixed -bottom-32 -right-32 h-md w-md rounded-full bg-indigo-400/15 blur-3xl dark:bg-indigo-500/15" />
+      <div className="pointer-events-none fixed left-1/2 top-1/2 h-88 w-88 -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-400/10 blur-3xl dark:bg-teal-500/10" />
 
       <div className="relative z-10 w-full max-w-lg">
         <div className="mb-8 text-center">
@@ -87,7 +87,7 @@ export default function CreateClinicPage() {
             <Building2 size={28} strokeWidth={1.7} />
           </div>
 
-          <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-black/5 bg-white/70 px-3.5 py-1 text-[11px] font-semibold tracking-tight text-primary shadow-[0_2px_8px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.06] dark:text-sky-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+          <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-black/5 bg-white/70 px-3.5 py-1 text-[11px] font-semibold tracking-tight text-primary shadow-[0_2px_8px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md dark:border-white/10 dark:bg-white/6 dark:text-sky-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
             <span className="h-1.5 w-1.5 rounded-full bg-primary dark:bg-sky-400" />
             Welcome to Vitala
           </div>
@@ -119,7 +119,7 @@ export default function CreateClinicPage() {
               placeholder="e.g. Vitala Medical Center"
               disabled={createClinicMutation.isPending}
               {...register("name")}
-              className="h-11 rounded-xl border-black/10 bg-white/70 px-3.5 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 focus-visible:border-primary/40 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-primary/15 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:focus-visible:border-sky-400/40 dark:focus-visible:bg-white/[0.1] dark:focus-visible:ring-sky-400/15"
+              className="h-11 rounded-xl border-black/10 bg-white/70 px-3.5 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md transition-all placeholder:text-muted-foreground/60 focus-visible:border-primary/40 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-primary/15 dark:border-white/10 dark:bg-white/6 dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:focus-visible:border-sky-400/40 dark:focus-visible:bg-white/10 dark:focus-visible:ring-sky-400/15"
             />
 
             {errors.name && (
@@ -129,7 +129,7 @@ export default function CreateClinicPage() {
             )}
           </div>
 
-          <div className="mb-6 flex items-start gap-3.5 rounded-2xl border border-black/5 bg-white/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+          <div className="mb-6 flex items-start gap-3.5 rounded-2xl border border-black/5 bg-white/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/4 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
             <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary dark:border-sky-400/20 dark:bg-sky-400/15 dark:text-sky-300">
               <ShieldCheck size={18} strokeWidth={1.8} />
             </div>

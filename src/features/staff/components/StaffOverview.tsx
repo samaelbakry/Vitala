@@ -255,7 +255,7 @@ export default function StaffOverview({
                               return (
                                 <div
                                   key={day}
-                                  className="flex items-center justify-between gap-3 rounded-xl border border-black/5 bg-white/60 px-3 py-2.5 dark:border-white/[0.07] dark:bg-white/[0.025]"
+                                  className="flex items-center justify-between gap-3 rounded-xl border border-black/5 bg-white/60 px-3 py-2.5 dark:border-white/[0.07] dark:bg-white/2.5"
                                 >
                                   <div>
                                     <p className="text-xs font-medium capitalize text-foreground dark:text-white">
