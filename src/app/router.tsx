@@ -24,6 +24,8 @@ import AcceptInvitationPage from "@/features/staff/pages/AcceptInvitationPage";
 import StaffPage from "@/features/staff/pages/StaffPage";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import DoctorSettingsPage from "@/features/doctors/pages/DoctorSettingsPage";
+import DoctorsPage from "@/features/staff/pages/DoctorsPage";
+import AccessSuspendedPage from "@/components/shared/AccessSuspendedPage";
 
 const adminOnly: UserRole[] = ["admin"];
 const allRoles: UserRole[] = ["admin", "doctor", "receptionist"];
@@ -66,6 +68,10 @@ export const router = createBrowserRouter([
       {
         path: "/accept-invitation",
         element: <AcceptInvitationPage />,
+      },
+      {
+        path: "/access-suspended",
+        element: <AccessSuspendedPage />,
       },
       {
         element: <MembershipGuard />,
@@ -139,6 +145,10 @@ export const router = createBrowserRouter([
                   {
                     path: "/clinic-settings",
                     element: <ClinicSettingsPage />,
+                  },
+                  {
+                    path: "/doctors",
+                    element: <DoctorsPage />,
                   },
                 ],
               },

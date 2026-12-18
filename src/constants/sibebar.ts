@@ -6,6 +6,7 @@ import {
   Settings,
   Users,
   UserRoundCog,
+  Stethoscope,
 } from "lucide-react";
 
 import type { UserRole } from "@/features/auth/types/role.type";
@@ -57,6 +58,12 @@ export const navigation: NavigationItem[] = [
     label: "Staff",
     path: "/staff",
     icon: UserRoundCog,
+    allowedRoles: ["admin"],
+  },
+  {
+    label: "Doctors",
+    path: "/doctors",
+    icon: Stethoscope,
     allowedRoles: ["admin"],
   },
   {
