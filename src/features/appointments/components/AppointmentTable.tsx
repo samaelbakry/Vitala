@@ -1,26 +1,32 @@
+
 import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useClinicDoctors } from "@/features/patients/hooks/useClinicDoctors";
 import { usePatients } from "@/features/patients/hooks/usePatients";
 import { formatDate } from "@/lib/utils";
 import { Trash2 } from "lucide-react";
+import { motion } from "framer-motion";
 import { useMemo } from "react";
 import {
-    statusLabels,
-    statusStyles,
-    type Appointment,
+  statusLabels,
+  statusStyles,
+  type Appointment,
 } from "../appointments.type";
 import { useDeleteAppointment } from "../hooks/useDeleteAppointment";
 import EditAppointmentDialog from "./EditAppointmentDialog";
+import {
+  statsContainerVariants,
+  statCardVariants,
+} from "@/constants/animations";
 
 export default function AppointmentTable({
   filteredAppointments,
@@ -47,13 +53,20 @@ export default function AppointmentTable({
   return (
     <div className="overflow-x-auto">
       {deleteAppointment.isError && (
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: -12, filter: "blur(4px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{
+            duration: 0.65,
+            ease: [0.22, 1, 0.36, 1],
+          }}
           className="mx-5 mt-5 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-[13px] font-medium text-rose-600 backdrop-blur-md dark:border-rose-400/20 dark:bg-rose-500/15 dark:text-rose-300 sm:mx-6"
           role="alert"
         >
           {deleteAppointment.error.message}
-        </div>
+        </motion.div>
       )}
+
       <table className="w-full min-w-250 text-left">
         <thead>
           <tr className="border-b border-black/5 bg-black/2 dark:border-white/10 dark:bg-white/3">
@@ -76,14 +89,20 @@ export default function AppointmentTable({
           </tr>
         </thead>
 
-        <tbody>
-          {filteredAppointments.map((appointment) => {
+        <motion.tbody
+          variants={statsContainerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          {filteredAppointments.map((appointment, index) => {
             const patientName =
               patientNames.get(appointment.patient_id) || "Patient";
 
             return (
-              <tr
+              <motion.tr
                 key={appointment.id}
+                custom={index}
+                variants={statCardVariants}
                 className="group border-b border-black/4 transition-colors duration-150 last:border-b-0 hover:bg-white/65 dark:border-white/[0.06] dark:hover:bg-white/[0.05]"
               >
                 <td className="px-6 py-4">
@@ -187,10 +206,10 @@ export default function AppointmentTable({
                     </AlertDialog>
                   </div>
                 </td>
-              </tr>
+              </motion.tr>
             );
           })}
-        </tbody>
+        </motion.tbody>
       </table>
     </div>
   );

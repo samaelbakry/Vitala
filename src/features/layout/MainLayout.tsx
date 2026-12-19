@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import {
   AnimatePresence,
   LayoutGroup,
@@ -15,19 +13,18 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet } from "react-router-dom";
 
-import { navigation } from "@/constants/sibebar";
 import { Button } from "@/components/ui/button";
+import { navigation } from "@/constants/sibebar";
 import { useAppDispatch, useAppSelector } from "../../app/store";
 import Logo from "../../components/ui/Logo";
 import { toggleSidebar, toggleTheme } from "../../components/ui/uiSlice";
-import { supabase } from "../../lib/supabase";
-import { clearAuth } from "../auth/authSlice";
-import { clearActiveClinic } from "../clinic/clinicSlice";
+import { useLogout } from "../auth/hooks/useLogout";
 import ClinicSwitcher from "../clinic/components/ClinicSwitcher";
 import { useActiveClinic } from "../clinic/hooks/useActiveClinic";
+
 
 const SPRING = {
   type: "spring",
@@ -85,10 +82,10 @@ function useIsDesktop() {
 
 export default function MainLayout() {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const isDesktop = useIsDesktop();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { logout, isLoggingOut } = useLogout();
+
 
   const user = useAppSelector((state) => state.auth.user);
   const sidebarOpen = useAppSelector((state) => state.ui.sidebarOpen);
@@ -109,22 +106,6 @@ export default function MainLayout() {
     document.documentElement.style.colorScheme = theme;
     localStorage.setItem("vitala-theme", theme);
   }, [theme]);
-
-  const handleLogout = async () => {
-    try {
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
-
-      queryClient.clear();
-      dispatch(clearAuth());
-      dispatch(clearActiveClinic());
-
-      toast.success("Signed out successfully");
-      navigate("/login", { replace: true });
-    } catch {
-      toast.error("Unable to sign out");
-    }
-  };
 
   const displayName =
     user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Account";
@@ -303,7 +284,7 @@ export default function MainLayout() {
         >
           <motion.button
             whileTap={{ scale: 0.97 }}
-            onClick={handleLogout}
+            onClick={logout} disabled={isLoggingOut}
             title={!expanded ? "Sign out" : undefined}
             className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium tracking-[-0.01em] text-muted-foreground transition-colors duration-200 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400 ${
               !expanded ? "justify-center px-0" : ""
@@ -320,7 +301,7 @@ export default function MainLayout() {
                   exit="exit"
                   className="truncate whitespace-nowrap"
                 >
-                  Sign out
+                 {isLoggingOut ? "Logging out..." : "Log out"}
                 </motion.span>
               )}
             </AnimatePresence>

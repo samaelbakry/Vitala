@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -12,6 +13,14 @@ import {
   Building2,
   CheckCircle2,
 } from "lucide-react";
+
+import {
+  fadeUpVariants,
+  headerContainerVariants,
+  headerItemVariants,
+  staggerContainerVariants,
+  staggerItemVariants,
+} from "@/constants/animations";
 
 import { useUpdateClinic } from "../hooks/useUpdateClinic";
 import type { Clinic } from "../types/clinic.type";
@@ -85,24 +94,47 @@ export default function ClinicProfileForm({
   const iconClassName = "h-4 w-4 text-primary dark:text-sky-400";
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-7">
-      <div className="flex items-start gap-3.5 border-b border-black/5 pb-5 dark:border-white/10">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10 text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md dark:border-sky-400/20 dark:bg-sky-400/15 dark:text-sky-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+    <motion.form
+      onSubmit={handleSubmit(onSubmit)}
+      className="space-y-7"
+      variants={fadeUpVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <motion.div
+        className="flex items-start gap-3.5 border-b border-black/5 pb-5 dark:border-white/10"
+        variants={headerContainerVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div
+          variants={headerItemVariants}
+          whileHover={{ rotate: 5, scale: 1.05 }}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10 text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-md dark:border-sky-400/20 dark:bg-sky-400/15 dark:text-sky-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
+        >
           <Building2 size={20} strokeWidth={1.75} />
-        </div>
+        </motion.div>
 
-        <div>
+        <motion.div variants={headerItemVariants}>
           <h3 className="text-base font-semibold tracking-[-0.02em] text-foreground dark:text-white">
             Clinic information
           </h3>
           <p className="mt-1 text-[13px] tracking-[-0.01em] text-muted-foreground">
             Update your clinic details and contact information.
           </p>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
-      <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2 sm:gap-y-6">
-        <div className="space-y-2 sm:col-span-2">
+      <motion.div
+        className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2 sm:gap-y-6"
+        variants={staggerContainerVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div
+          className="space-y-2 sm:col-span-2"
+          variants={staggerItemVariants}
+        >
           <div className="flex items-center justify-between">
             <label
               htmlFor="clinic-name"
@@ -129,15 +161,27 @@ export default function ClinicProfileForm({
             disabled={updateClinicMutation.isPending}
           />
 
-          {errors.name && (
-            <p className="flex items-center gap-1.5 text-[12.5px] font-medium text-rose-600 dark:text-rose-400">
-              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-              <span>{errors.name.message}</span>
-            </p>
-          )}
-        </div>
+          <AnimatePresence mode="wait">
+            {errors.name && (
+              <motion.p
+                key="name-error"
+                initial={{ opacity: 0, y: -5 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -5 }}
+                transition={{ duration: 0.2 }}
+                className="flex items-center gap-1.5 text-[12.5px] font-medium text-rose-600 dark:text-rose-400"
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                <span>{errors.name.message}</span>
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </motion.div>
 
-        <div className="space-y-2">
+        <motion.div
+          className="space-y-2"
+          variants={staggerItemVariants}
+        >
           <label
             htmlFor="specialty"
             className="flex items-center gap-2 text-[13px] font-medium tracking-[-0.01em] text-foreground/90 dark:text-white/90"
@@ -153,9 +197,12 @@ export default function ClinicProfileForm({
             {...register("specialty")}
             disabled={updateClinicMutation.isPending}
           />
-        </div>
+        </motion.div>
 
-        <div className="space-y-2">
+        <motion.div
+          className="space-y-2"
+          variants={staggerItemVariants}
+        >
           <label
             htmlFor="clinic-phone"
             className="flex items-center gap-2 text-[13px] font-medium tracking-[-0.01em] text-foreground/90 dark:text-white/90"
@@ -171,9 +218,12 @@ export default function ClinicProfileForm({
             {...register("phone")}
             disabled={updateClinicMutation.isPending}
           />
-        </div>
+        </motion.div>
 
-        <div className="space-y-2 sm:col-span-2">
+        <motion.div
+          className="space-y-2 sm:col-span-2"
+          variants={staggerItemVariants}
+        >
           <label
             htmlFor="clinic-address"
             className="flex items-center gap-2 text-[13px] font-medium tracking-[-0.01em] text-foreground/90 dark:text-white/90"
@@ -190,44 +240,80 @@ export default function ClinicProfileForm({
             disabled={updateClinicMutation.isPending}
             rows={3}
           />
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
-      <div className="flex flex-col-reverse gap-4 border-t border-black/5 pt-5 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2 rounded-full border border-black/5 bg-white/60 px-3.5 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none">
-          {isDirty ? (
-            <>
-              <span className="h-2 w-2 rounded-full bg-amber-500" />
-              <p className="text-[12px] font-medium tracking-[-0.01em] text-muted-foreground">
-                You have unsaved changes.
-              </p>
-            </>
-          ) : (
-            <>
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
-              <p className="text-[12px] font-medium tracking-[-0.01em] text-muted-foreground">
-                All changes are saved.
-              </p>
-            </>
-          )}
-        </div>
+      <motion.div
+        className="flex flex-col-reverse gap-4 border-t border-black/5 pt-5 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between"
+        variants={fadeUpVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={isDirty ? "dirty" : "saved"}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+            className="flex items-center gap-2 rounded-full border border-black/5 bg-white/60 px-3.5 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none"
+          >
+            {isDirty ? (
+              <>
+                <motion.span
+                  className="h-2 w-2 rounded-full bg-amber-500"
+                  animate={{ scale: [1, 1.25, 1] }}
+                  transition={{
+                    duration: 1.5,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                />
+                <p className="text-[12px] font-medium tracking-[-0.01em] text-muted-foreground">
+                  You have unsaved changes.
+                </p>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
+                <p className="text-[12px] font-medium tracking-[-0.01em] text-muted-foreground">
+                  All changes are saved.
+                </p>
+              </>
+            )}
+          </motion.div>
+        </AnimatePresence>
 
-        <Button
-          type="submit"
-          disabled={!isDirty || updateClinicMutation.isPending}
-          className="h-10 min-w-36 gap-2 rounded-full bg-primary/90 px-5 text-[13.5px] font-medium tracking-[-0.01em] text-primary-foreground shadow-[0_8px_20px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-md transition-all duration-200 hover:scale-[1.02] hover:bg-primary active:scale-[0.98] disabled:opacity-50 dark:shadow-[0_8px_24px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.2)]"
+        <motion.div
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
         >
-          {updateClinicMutation.isPending && (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          )}
+          <Button
+            type="submit"
+            disabled={!isDirty || updateClinicMutation.isPending}
+            className="h-10 min-w-36 gap-2 rounded-full bg-primary/90 px-5 text-[13.5px] font-medium tracking-[-0.01em] text-primary-foreground shadow-[0_8px_20px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-md transition-all duration-200 hover:scale-[1.02] hover:bg-primary active:scale-[0.98] disabled:opacity-50 dark:shadow-[0_8px_24px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.2)]"
+          >
+            <AnimatePresence mode="wait">
+              {updateClinicMutation.isPending && (
+                <motion.span
+                  key="loader"
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.7 }}
+                >
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                </motion.span>
+              )}
+            </AnimatePresence>
 
-          <span>
-            {updateClinicMutation.isPending
-              ? "Saving..."
-              : "Save changes"}
-          </span>
-        </Button>
-      </div>
-    </form>
+            <span>
+              {updateClinicMutation.isPending
+                ? "Saving..."
+                : "Save changes"}
+            </span>
+          </Button>
+        </motion.div>
+      </motion.div>
+    </motion.form>
   );
 }

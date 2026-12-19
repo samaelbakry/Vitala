@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
 
+import { useQuery } from "@tanstack/react-query";
 import { useAppSelector } from "@/app/store";
 import { hasSuspendedMembership } from "../services/staff.services";
 
@@ -19,7 +19,7 @@ export function useHasSuspendedMembership(enabled = true) {
 
     enabled: Boolean(userId) && enabled,
 
-    staleTime: 0,
-    refetchOnWindowFocus: true,
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
   });
 }

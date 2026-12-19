@@ -27,23 +27,9 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 12 },
-  visible: (index: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.3,
-      delay: Math.min(index, MAX_STAGGERED) * 0.05,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  }),
-};
+import { cardEntranceVariants } from "@/constants/animations";
 
 type Doctor = NonNullable<ReturnType<typeof useClinicDoctors>["data"]>[number];
-
-const MAX_STAGGERED = 3;
 
 export default memo(function DoctorCard({
   doctor,
@@ -82,7 +68,7 @@ export default memo(function DoctorCard({
   return (
     <motion.article
       custom={index}
-      variants={cardVariants}
+      variants={cardEntranceVariants}
       initial="hidden"
       animate="visible"
       className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/70 bg-white/80 p-5 shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] transition-[transform,background-color,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:bg-white/90 hover:shadow-[0_14px_40px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-white/10 dark:bg-white/5 dark:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:border-white/20 dark:hover:bg-white/8 sm:p-6"
@@ -113,64 +99,65 @@ export default memo(function DoctorCard({
             </span>
 
             {isAdmin && (
-            <AlertDialog>
-  <AlertDialogTrigger>
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      disabled={removeDoctor.isPending}
-      aria-label={`Remove Dr. ${doctor.full_name}`}
-      className="size-9 shrink-0 rounded-full border border-rose-500/15 bg-rose-500/10 text-rose-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-rose-500/20 active:scale-95 disabled:opacity-50 dark:border-rose-400/20 dark:bg-rose-500/15 dark:text-rose-300 dark:shadow-none dark:hover:bg-rose-500/25"
-    >
-      <Trash2 className="size-4" strokeWidth={1.85} />
-    </Button>
-  </AlertDialogTrigger>
+              <AlertDialog>
+                <AlertDialogTrigger>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    disabled={removeDoctor.isPending}
+                    aria-label={`Remove Dr. ${doctor.full_name}`}
+                    className="size-9 shrink-0 rounded-full border border-rose-500/15 bg-rose-500/10 text-rose-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-rose-500/20 active:scale-95 disabled:opacity-50 dark:border-rose-400/20 dark:bg-rose-500/15 dark:text-rose-300 dark:shadow-none dark:hover:bg-rose-500/25"
+                  >
+                    <Trash2 className="size-4" strokeWidth={1.85} />
+                  </Button>
+                </AlertDialogTrigger>
 
-  <AlertDialogContent className="rounded-3xl border border-white/70 bg-white/85 p-5 text-foreground shadow-[0_24px_60px_rgba(15,23,42,0.18),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/15 dark:bg-neutral-950/85 dark:text-white dark:shadow-[0_24px_70px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.1)] sm:max-w-md sm:p-7">
-    <AlertDialogHeader className="space-y-2 text-left">
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-500/20 bg-rose-500/10 text-rose-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-md dark:border-rose-400/20 dark:bg-rose-500/15 dark:text-rose-300 dark:shadow-none">
-        <Trash2 className="size-5" strokeWidth={1.85} />
-      </div>
+                <AlertDialogContent className="rounded-3xl border border-white/70 bg-white/85 p-5 text-foreground shadow-[0_24px_60px_rgba(15,23,42,0.18),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/15 dark:bg-neutral-950/85 dark:text-white dark:shadow-[0_24px_70px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.1)] sm:max-w-md sm:p-7">
+                  <AlertDialogHeader className="space-y-2 text-left">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-500/20 bg-rose-500/10 text-rose-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-md dark:border-rose-400/20 dark:bg-rose-500/15 dark:text-rose-300 dark:shadow-none">
+                      <Trash2 className="size-5" strokeWidth={1.85} />
+                    </div>
 
-      <AlertDialogTitle className="text-lg font-semibold tracking-[-0.02em] text-foreground dark:text-white">
-        Remove doctor from clinic?
-      </AlertDialogTitle>
+                    <AlertDialogTitle className="text-lg font-semibold tracking-[-0.02em] text-foreground dark:text-white">
+                      Remove doctor from clinic?
+                    </AlertDialogTitle>
 
-      <AlertDialogDescription className="text-[13.5px] leading-relaxed tracking-[-0.01em] text-muted-foreground">
-        Dr. {doctor.full_name} will lose access to this clinic. Their
-        professional profile will also be removed. This action cannot be undone.
-      </AlertDialogDescription>
-    </AlertDialogHeader>
+                    <AlertDialogDescription className="text-[13.5px] leading-relaxed tracking-[-0.01em] text-muted-foreground">
+                      Dr. {doctor.full_name} will lose access to this clinic.
+                      Their professional profile will also be removed. This
+                      action cannot be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
 
-    <AlertDialogFooter className="mt-6 flex-col-reverse gap-2 border-t border-black/5 pt-4 dark:border-white/10 sm:flex-row sm:items-center sm:justify-end sm:gap-2.5">
-      <AlertDialogCancel
-        disabled={removeDoctor.isPending}
-        className="mt-0 h-10 w-full rounded-full border border-black/10 bg-white/65 px-5 text-[13.5px] font-medium tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-md transition-all hover:bg-white/90 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:bg-white/15 sm:w-auto"
-      >
-        Cancel
-      </AlertDialogCancel>
+                  <AlertDialogFooter className="mt-6 flex-col-reverse gap-2 border-t border-black/5 pt-4 dark:border-white/10 sm:flex-row sm:items-center sm:justify-end sm:gap-2.5">
+                    <AlertDialogCancel
+                      disabled={removeDoctor.isPending}
+                      className="mt-0 h-10 w-full rounded-full border border-black/10 bg-white/65 px-5 text-[13.5px] font-medium tracking-[-0.01em] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-md transition-all hover:bg-white/90 dark:border-white/10 dark:bg-white/6 dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:bg-white/15 sm:w-auto"
+                    >
+                      Cancel
+                    </AlertDialogCancel>
 
-      <AlertDialogAction
-        onClick={handleRemoveDoctor}
-        disabled={removeDoctor.isPending}
-        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-rose-600/95 px-5 text-[13.5px] font-medium tracking-[-0.01em] text-white shadow-[0_8px_20px_rgba(225,29,72,0.28),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-md transition-all duration-200 hover:scale-[1.02] hover:bg-rose-600 active:scale-[0.98] disabled:opacity-50 dark:shadow-[0_8px_24px_rgba(225,29,72,0.4),inset_0_1px_0_rgba(255,255,255,0.22)] sm:w-auto"
-      >
-        {removeDoctor.isPending ? (
-          <>
-            <Loader2 className="size-4 animate-spin" />
-            <span>Removing...</span>
-          </>
-        ) : (
-          <>
-            <Trash2 className="size-4" strokeWidth={1.85} />
-            <span>Remove</span>
-          </>
-        )}
-      </AlertDialogAction>
-    </AlertDialogFooter>
-  </AlertDialogContent>
-</AlertDialog>
+                    <AlertDialogAction
+                      onClick={handleRemoveDoctor}
+                      disabled={removeDoctor.isPending}
+                      className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-rose-600/95 px-5 text-[13.5px] font-medium tracking-[-0.01em] text-white shadow-[0_8px_20px_rgba(225,29,72,0.28),inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-md transition-all duration-200 hover:scale-[1.02] hover:bg-rose-600 active:scale-[0.98] disabled:opacity-50 dark:shadow-[0_8px_24px_rgba(225,29,72,0.4),inset_0_1px_0_rgba(255,255,255,0.22)] sm:w-auto"
+                    >
+                      {removeDoctor.isPending ? (
+                        <>
+                          <Loader2 className="size-4 animate-spin" />
+                          <span>Removing...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Trash2 className="size-4" strokeWidth={1.85} />
+                          <span>Remove</span>
+                        </>
+                      )}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             )}
           </div>
         </div>

@@ -1,5 +1,12 @@
+
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+
 import type { Patient } from "../patients.type";
+import {
+  statsContainerVariants,
+  statCardVariants,
+} from "@/constants/animations";
 
 export default function PatientsTable({
   filteredPatients,
@@ -29,10 +36,16 @@ export default function PatientsTable({
           </tr>
         </thead>
 
-        <tbody>
-          {filteredPatients.map((patient) => (
-            <tr
+        <motion.tbody
+          variants={statsContainerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          {filteredPatients.map((patient, index) => (
+            <motion.tr
               key={patient.id}
+              custom={index}
+              variants={statCardVariants}
               className="group border-b border-black/4 transition-colors duration-150 last:border-b-0 hover:bg-white/65 dark:border-white/6 dark:hover:bg-white/5"
             >
               <td className="px-6 py-4">
@@ -71,9 +84,9 @@ export default function PatientsTable({
                   year: "numeric",
                 })}
               </td>
-            </tr>
+            </motion.tr>
           ))}
-        </tbody>
+        </motion.tbody>
       </table>
     </div>
   );

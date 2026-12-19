@@ -1,3 +1,4 @@
+
 import {
   AlertCircle,
   ArrowUpRight,
@@ -8,8 +9,16 @@ import {
   Search,
   Stethoscope,
 } from "lucide-react";
+import { motion } from "framer-motion";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+
+import {
+  fadeUpVariants,
+  headerContainerVariants,
+  headerItemVariants,
+  staggerItemVariants,
+} from "@/constants/animations";
 
 import { useActiveClinic } from "@/features/clinic/hooks/useActiveClinic";
 
@@ -35,6 +44,7 @@ import {
 import { useClinicDoctors } from "@/features/patients/hooks/useClinicDoctors";
 import { formatDate } from "@/lib/utils";
 import { useMedicalRecords } from "../hooks/useMedicalRecords";
+
 export default function MedicalRecordTable() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
@@ -53,46 +63,69 @@ export default function MedicalRecordTable() {
   const isLoading = isClinicPending || isRecordsPending;
 
   return (
-    <>
+    <motion.div
+      variants={fadeUpVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <Card className="overflow-hidden rounded-3xl border border-white/70 bg-white/70 shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-white/4 dark:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]">
-        <CardHeader className="gap-4 border-b border-black/5 p-5 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <CardTitle className="text-base font-semibold tracking-[-0.02em] text-foreground dark:text-white">
-                Patient medical history
-              </CardTitle>
-              <span className="rounded-full border border-brand-300/30 bg-brand-100/80 px-2.5 py-0.5 text-xs font-semibold text-brand-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:border-brand-300/20 dark:bg-brand-500/15 dark:text-brand-500 dark:shadow-none">
-                {records.length}
-              </span>
-            </div>
-            <CardDescription className="text-[13px] tracking-[-0.01em] text-muted-foreground">
-              Search and open a patient&apos;s medical record.
-            </CardDescription>
-          </div>
+        <motion.div
+          variants={headerContainerVariants}
+          initial="hidden"
+          animate="visible"
+        >
+          <CardHeader className="gap-4 border-b border-black/5 p-5 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <motion.div variants={headerItemVariants} className="space-y-1">
+              <div className="flex items-center gap-2.5">
+                <CardTitle className="text-base font-semibold tracking-[-0.02em] text-foreground dark:text-white">
+                  Patient medical history
+                </CardTitle>
+                <span className="rounded-full border border-brand-300/30 bg-brand-100/80 px-2.5 py-0.5 text-xs font-semibold text-brand-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:border-brand-300/20 dark:bg-brand-500/15 dark:text-brand-500 dark:shadow-none">
+                  {records.length}
+                </span>
+              </div>
+              <CardDescription className="text-[13px] tracking-[-0.01em] text-muted-foreground">
+                Search and open a patient&apos;s medical record.
+              </CardDescription>
+            </motion.div>
 
-          <div className="relative w-full sm:w-64 md:w-72">
-            <Search
-              size={16}
-              strokeWidth={1.8}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/75"
-            />
-            <Input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search patient name..."
-              className="h-10 w-full rounded-full border border-black/10 bg-white/70 pl-10 pr-4 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[0_2px_10px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-xl transition-all placeholder:text-muted-foreground/60 focus-visible:border-brand-400/60 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-brand-400/15 dark:border-white/10 dark:bg-white/6 dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:focus-visible:border-brand-300/40 dark:focus-visible:bg-white/10 dark:focus-visible:ring-brand-300/15"
-            />
-          </div>
-        </CardHeader>
+            <motion.div
+              variants={headerItemVariants}
+              className="relative w-full sm:w-64 md:w-72"
+            >
+              <Search
+                size={16}
+                strokeWidth={1.8}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/75"
+              />
+              <Input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search patient name..."
+                className="h-10 w-full rounded-full border border-black/10 bg-white/70 pl-10 pr-4 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[0_2px_10px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-xl transition-all placeholder:text-muted-foreground/60 focus-visible:border-brand-400/60 focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-brand-400/15 dark:border-white/10 dark:bg-white/6 dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:focus-visible:border-brand-300/40 dark:focus-visible:bg-white/10 dark:focus-visible:ring-brand-300/15"
+              />
+            </motion.div>
+          </CardHeader>
+        </motion.div>
 
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="flex min-h-56 items-center justify-center gap-2.5 text-[13.5px] text-muted-foreground">
+            <motion.div
+              variants={fadeUpVariants}
+              initial="hidden"
+              animate="visible"
+              className="flex min-h-56 items-center justify-center gap-2.5 text-[13.5px] text-muted-foreground"
+            >
               <Loader2 className="size-4 animate-spin text-brand-700 dark:text-brand-300" />
               <span>Loading medical records...</span>
-            </div>
+            </motion.div>
           ) : isError ? (
-            <div className="flex min-h-64 flex-col items-center justify-center gap-3.5 px-5 py-14 text-center">
+            <motion.div
+              variants={fadeUpVariants}
+              initial="hidden"
+              animate="visible"
+              className="flex min-h-64 flex-col items-center justify-center gap-3.5 px-5 py-14 text-center"
+            >
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-500/20 bg-rose-500/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-md dark:border-rose-400/20 dark:bg-rose-500/15 dark:shadow-none">
                 <AlertCircle
                   className="size-6 text-rose-600 dark:text-rose-400"
@@ -117,9 +150,14 @@ export default function MedicalRecordTable() {
               >
                 Try again
               </Button>
-            </div>
+            </motion.div>
           ) : records.length === 0 ? (
-            <div className="flex min-h-72 flex-col items-center justify-center gap-3.5 px-5 py-14 text-center">
+            <motion.div
+              variants={fadeUpVariants}
+              initial="hidden"
+              animate="visible"
+              className="flex min-h-72 flex-col items-center justify-center gap-3.5 px-5 py-14 text-center"
+            >
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-black/5 bg-white/70 shadow-[0_4px_12px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/6 dark:shadow-none">
                 <FileHeart
                   size={24}
@@ -152,7 +190,7 @@ export default function MedicalRecordTable() {
                   Clear search
                 </Button>
               )}
-            </div>
+            </motion.div>
           ) : (
             <div className="overflow-x-auto">
               <Table className="w-full min-w-190">
@@ -180,9 +218,13 @@ export default function MedicalRecordTable() {
                 </TableHeader>
 
                 <TableBody>
-                  {records.map((record) => (
-                    <TableRow
+                  {records.map((record, index) => (
+                    <motion.tr
                       key={record.id}
+                      variants={staggerItemVariants}
+                      custom={index}
+                      initial="hidden"
+                      animate="visible"
                       className="border-b border-black/4 transition-colors duration-150 last:border-b-0 hover:bg-white/65 dark:border-white/6 dark:hover:bg-white/5"
                     >
                       <TableCell className="px-6 py-4">
@@ -239,6 +281,7 @@ export default function MedicalRecordTable() {
                           {formatDate(record.created_at)}
                         </span>
                       </TableCell>
+
                       <TableCell className="py-4">
                         <span className="inline-flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
                           <Stethoscope className="size-3.5" />
@@ -265,7 +308,7 @@ export default function MedicalRecordTable() {
                           />
                         </Button>
                       </TableCell>
-                    </TableRow>
+                    </motion.tr>
                   ))}
                 </TableBody>
               </Table>
@@ -273,6 +316,6 @@ export default function MedicalRecordTable() {
           )}
         </CardContent>
       </Card>
-    </>
+    </motion.div>
   );
 }

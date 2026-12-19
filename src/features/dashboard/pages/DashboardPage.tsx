@@ -7,8 +7,10 @@ import {
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-
+import { motion } from "framer-motion";
 import { useMemo } from "react";
+
+import { cardEntranceVariants } from "@/constants/animations";
 
 import { useActiveClinic } from "@/features/clinic/hooks/useActiveClinic";
 import { usePatients } from "@/features/patients/hooks/usePatients";
@@ -17,6 +19,8 @@ import {
   useMyDoctorProfile,
 } from "@/features/patients/hooks/useClinicDoctors";
 import { useAppointments } from "@/features/appointments/hooks/useAppointments";
+
+const MotionLink = motion.create(Link);
 
 export default function DashboardPage() {
   const {
@@ -134,7 +138,13 @@ export default function DashboardPage() {
 
   return (
     <section className="mx-auto max-w-7xl space-y-8 pb-8 sm:space-y-9">
-      <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+      <motion.header
+        custom={0}
+        variants={cardEntranceVariants}
+        initial="hidden"
+        animate="visible"
+        className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"
+      >
         <div>
           <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-black/5 bg-white/70 px-3 py-1 text-[11px] font-semibold tracking-tight text-brand-700 shadow-[0_2px_8px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/6 dark:text-brand-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-700 dark:bg-brand-300" />
@@ -168,23 +178,31 @@ export default function DashboardPage() {
             <span>New appointment</span>
           </Link>
         </div>
-      </header>
+      </motion.header>
 
       {hasError && (
-        <div
+        <motion.div
           role="alert"
+          custom={1}
+          variants={cardEntranceVariants}
+          initial="hidden"
+          animate="visible"
           className="rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-[13px] font-medium text-rose-600 shadow-[0_4px_16px_rgba(225,29,72,0.06),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl dark:border-rose-400/20 dark:bg-rose-500/15 dark:text-rose-300 dark:shadow-none"
         >
           Some dashboard data could not be loaded. Please try refreshing.
-        </div>
+        </motion.div>
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {dashboardStats.map(
           ({ label, value, icon: Icon, to, description }, index) => (
-            <Link
+            <MotionLink
               key={label}
               to={to}
+              custom={index}
+              variants={cardEntranceVariants}
+              initial="hidden"
+              animate="visible"
               className="group relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_8px_28px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 hover:bg-white/85 hover:shadow-[0_14px_36px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-white/10 dark:bg-white/4 dark:shadow-[0_10px_30px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:border-white/20 dark:hover:bg-white/[0.07]"
             >
               <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-brand-300/15 blur-2xl transition-opacity duration-300 group-hover:opacity-100 dark:bg-brand-300/10" />
@@ -225,13 +243,19 @@ export default function DashboardPage() {
                   {description}
                 </p>
               </div>
-            </Link>
+            </MotionLink>
           ),
         )}
       </div>
 
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-[1.55fr_1fr]">
-        <div className="group relative min-h-72 overflow-hidden rounded-3xl border border-white/70 bg-linear-to-br from-brand-100/80 via-white/75 to-white/60 p-6 text-foreground shadow-[0_12px_36px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/15 dark:from-brand-950/85 dark:via-brand-900/75 dark:to-neutral-900/80 dark:text-brand-100 dark:shadow-[0_16px_44px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] sm:p-9">
+        <motion.div
+          custom={0}
+          variants={cardEntranceVariants}
+          initial="hidden"
+          animate="visible"
+          className="group relative min-h-72 overflow-hidden rounded-3xl border border-white/70 bg-linear-to-br from-brand-100/80 via-white/75 to-white/60 p-6 text-foreground shadow-[0_12px_36px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/15 dark:from-brand-950/85 dark:via-brand-900/75 dark:to-neutral-900/80 dark:text-brand-100 dark:shadow-[0_16px_44px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] sm:p-9"
+        >
           <div className="pointer-events-none absolute -right-16 -top-24 h-80 w-80 rounded-full border border-brand-300/25 bg-brand-300/15 blur-3xl dark:border-brand-300/10 dark:bg-brand-300/10" />
 
           <div className="pointer-events-none absolute bottom-25 right-1/4 h-64 w-64 rounded-full bg-brand-300/20 blur-[90px] dark:bg-brand-300/10" />
@@ -264,9 +288,15 @@ export default function DashboardPage() {
               <ArrowUpRight size={16} strokeWidth={1.8} />
             </Link>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 p-6 shadow-[0_8px_28px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/10 dark:bg-white/4 dark:shadow-[0_10px_30px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] sm:p-7">
+        <motion.div
+          custom={1}
+          variants={cardEntranceVariants}
+          initial="hidden"
+          animate="visible"
+          className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 p-6 shadow-[0_8px_28px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/10 dark:bg-white/4 dark:shadow-[0_10px_30px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] sm:p-7"
+        >
           <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-brand-300/15 blur-3xl dark:bg-brand-300/10" />
 
           <div className="relative flex h-full flex-col">
@@ -317,7 +347,7 @@ export default function DashboardPage() {
               </Link>
             </div>
           </div>
-        </div>
+        </motion.div>
       </section>
     </section>
   );

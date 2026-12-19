@@ -1,3 +1,4 @@
+
 import {
   CalendarDays,
   Clock3,
@@ -5,11 +6,19 @@ import {
   CalendarClock,
   Search,
 } from "lucide-react";
+import { motion } from "framer-motion";
 
 import type { Appointment } from "../appointments.type";
 
 import AddAppointmentDialog from "./AddAppointmentDialog";
 import type { UserRole } from "@/features/auth/types/role.type";
+
+import {
+  headerContainerVariants,
+  headerItemVariants,
+  statsContainerVariants,
+  statCardVariants,
+} from "@/constants/animations";
 
 export default function AppointmentHeader({
   activeClinicId,
@@ -75,8 +84,13 @@ export default function AppointmentHeader({
 
   return (
     <>
-      <header className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-        <div>
+      <motion.header
+        variants={headerContainerVariants}
+        initial="hidden"
+        animate="visible"
+        className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end"
+      >
+        <motion.div variants={headerItemVariants}>
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-black/5 bg-white/70 px-3 py-1 text-[11px] font-semibold tracking-tight text-brand-700 shadow-[0_2px_8px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/6 dark:text-brand-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-700 dark:bg-brand-300" />
             Appointment management
@@ -91,9 +105,12 @@ export default function AppointmentHeader({
               ? "Review your scheduled appointments and patient visits."
               : "Schedule and manage your clinic's appointments."}
           </p>
-        </div>
+        </motion.div>
 
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <motion.div
+          variants={headerItemVariants}
+          className="flex flex-col gap-2.5 sm:flex-row sm:items-center"
+        >
           {role !== "doctor" && activeClinicId && (
             <AddAppointmentDialog clinicId={activeClinicId} />
           )}
@@ -111,20 +128,27 @@ export default function AppointmentHeader({
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search patient, doctor, reason..."
               aria-label="Search appointments"
-              className="h-10 w-full rounded-full border border-black/10 bg-white/70 pl-10 pr-4 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[0_2px_10px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-xl outline-none transition-all placeholder:text-muted-foreground/60 focus:border-brand-400/60 focus:bg-white/80 focus:ring-4 focus:ring-brand-200/15 dark:border-white/10 dark:bg-white/6 dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:focus:border-brand-300/40 dark:focus:bg-white/[0.1] dark:focus:ring-brand-300/15"
+              className="h-10 w-full rounded-full border border-black/10 bg-white/70 pl-10 pr-4 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[0_2px_10px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-xl outline-none transition-all placeholder:text-muted-foreground/60 focus:border-brand-400/60 focus:bg-white/80 focus:ring-4 focus:ring-brand-200/15 dark:border-white/10 dark:bg-white/6 dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:focus:border-brand-300/40 dark:focus:bg-white/10 dark:focus:ring-brand-300/15"
             />
           </div>
-        </div>
-      </header>
+        </motion.div>
+      </motion.header>
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => {
+      <motion.section
+        variants={statsContainerVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
+        {stats.map((stat, index) => {
           const Icon = stat.icon;
 
           return (
-            <div
+            <motion.div
               key={stat.label}
-              className="group relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_8px_28px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-[0_14px_36px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[0_10px_30px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:border-white/20 dark:hover:bg-white/[0.07]"
+              custom={index}
+              variants={statCardVariants}
+              className="group relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_8px_28px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-[0_14px_36px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-white/10 dark:bg-white/4 dark:shadow-[0_10px_30px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:border-white/20 dark:hover:bg-white/[0.07]"
             >
               <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-brand-300/15 blur-2xl dark:bg-brand-300/10" />
 
@@ -141,10 +165,10 @@ export default function AppointmentHeader({
               <p className="relative mt-5 text-[34px] font-semibold tracking-[-0.04em] text-foreground tabular-nums dark:text-white">
                 {stat.value}
               </p>
-            </div>
+            </motion.div>
           );
         })}
-      </section>
+      </motion.section>
     </>
   );
 }

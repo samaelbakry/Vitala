@@ -11,6 +11,10 @@ import AddPatientDialog from "./AddPatientDialog";
 import type { Patient } from "../patients.type";
 import type { UserRole } from "@/features/auth/types/role.type";
 import { calculateAge, getPercentage } from "../helper";
+import { motion } from "framer-motion";
+import { headerContainerVariants, headerItemVariants, statCardVariants, statsContainerVariants } from "@/constants/animations";
+
+const easing = [0.22, 1, 0.36, 1] as const;
 
 export default function PatientsHeader({
   activeClinicId,
@@ -79,9 +83,14 @@ export default function PatientsHeader({
 
   return (
     <>
-      <header className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-        <div>
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-black/5 bg-white/70 px-3 py-1 text-[11px] font-semibold tracking-tight text-brand-700 shadow-[0_2px_8px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/[0.06] dark:text-brand-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+      <motion.header
+        variants={headerContainerVariants}
+        initial="hidden"
+        animate="visible"
+        className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end"
+      >
+        <motion.div variants={headerItemVariants}>
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-black/5 bg-white/70 px-3 py-1 text-[11px] font-semibold tracking-tight text-brand-700 shadow-[0_2px_8px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md dark:border-white/10 dark:bg-white/6 dark:text-brand-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-700 dark:bg-brand-300" />
             Patient management
           </div>
@@ -95,9 +104,12 @@ export default function PatientsHeader({
               ? "View and manage patients assigned to you."
               : "Monitor your clinic's patient population and demographics."}
           </p>
-        </div>
+        </motion.div>
 
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <motion.div
+          variants={headerItemVariants}
+          className="flex flex-col gap-2.5 sm:flex-row sm:items-center"
+        >
           {activeClinicId && role !== "doctor" && (
             <AddPatientDialog clinicId={activeClinicId} />
           )}
@@ -115,20 +127,27 @@ export default function PatientsHeader({
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search patients..."
               aria-label="Search patients by name"
-              className="h-10 w-full rounded-full border border-black/10 bg-white/70 pl-10 pr-4 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[0_2px_10px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-xl outline-none transition-all placeholder:text-muted-foreground/60 focus:border-brand-400/60 focus:bg-white focus:ring-4 focus:ring-brand-400/15 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:focus:border-brand-300/40 dark:focus:bg-white/[0.1] dark:focus:ring-brand-300/15"
+              className="h-10 w-full rounded-full border border-black/10 bg-white/70 pl-10 pr-4 text-[13.5px] tracking-[-0.01em] text-foreground shadow-[0_2px_10px_rgba(15,23,42,0.03),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-xl outline-none transition-all placeholder:text-muted-foreground/60 focus:border-brand-400/60 focus:bg-white focus:ring-4 focus:ring-brand-400/15 dark:border-white/10 dark:bg-white/6 dark:text-white dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] dark:focus:border-brand-300/40 dark:focus:bg-white/10 dark:focus:ring-brand-300/15"
             />
           </div>
-        </div>
-      </header>
+        </motion.div>
+      </motion.header>
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => {
+      <motion.section
+        variants={statsContainerVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
+        {stats.map((stat, index) => {
           const Icon = stat.icon;
 
           return (
-            <div
+            <motion.div
               key={stat.label}
-              className="group relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_8px_28px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-[0_14px_36px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[0_10px_30px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:border-white/20 dark:hover:bg-white/[0.07]"
+              custom={index}
+              variants={statCardVariants}
+              className="group relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_8px_28px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-[0_14px_36px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.95)] dark:border-white/10 dark:bg-white/4 dark:shadow-[0_10px_30px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:border-white/20 dark:hover:bg-white/[0.07]"
             >
               <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-brand-300/15 blur-2xl transition-opacity duration-300 group-hover:opacity-100 dark:bg-brand-300/10" />
 
@@ -156,18 +175,24 @@ export default function PatientsHeader({
 
               {stat.label !== "Total patients" && (
                 <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-black/5 dark:bg-white/10">
-                  <div
-                    className="h-full rounded-full bg-brand-300 transition-all duration-500 dark:bg-brand-300"
-                    style={{
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{
                       width: getPercentage(stat.value, totalPatients),
                     }}
+                    transition={{
+                      duration: 1.1,
+                      delay: 0.65 + index * 0.12,
+                      ease: easing,
+                    }}
+                    className="h-full rounded-full bg-brand-300 transition-all duration-500 dark:bg-brand-300"
                   />
                 </div>
               )}
-            </div>
+            </motion.div>
           );
         })}
-      </section>
+      </motion.section>
     </>
   );
 }

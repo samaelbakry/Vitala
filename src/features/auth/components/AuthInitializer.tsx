@@ -1,11 +1,7 @@
 
 import { useEffect } from "react";
-
-import {
-  setSession,
-  setInitialized,
-} from "../authSlice";
 import { useAppDispatch } from "../../../app/store";
+import { setSession, setInitialized } from "../authSlice";
 import { supabase } from "../../../lib/supabase";
 
 export default function AuthInitializer() {
@@ -13,25 +9,40 @@ export default function AuthInitializer() {
 
   useEffect(() => {
     let mounted = true;
+    let authEventReceived = false;
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      authEventReceived = true;
+
+      if (mounted) {
+        dispatch(setSession(session));
+      }
+    });
+
+    const initializeAuth = async () => {
+      try {
+        const { data, error } = await supabase.auth.getSession();
+
+        if (error) throw error;
+
+        if (mounted && !authEventReceived) {
+          dispatch(setSession(data.session));
+        }
+      } catch (error) {
+        console.error("Auth initialization failed:", error);
+        if (mounted && !authEventReceived) {
+          dispatch(setSession(null));
+        }
+      } finally {
         if (mounted) {
-          dispatch(setSession(session));
+          dispatch(setInitialized());
         }
       }
-    );
+    };
 
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!mounted) return;
-
-      if (error) {
-        console.error("Session initialization failed:", error);
-      }
-
-      dispatch(setSession(data.session));
-      dispatch(setInitialized());
-    });
+    initializeAuth();
 
     return () => {
       mounted = false;

@@ -2,6 +2,7 @@ import { Navigate, Outlet } from "react-router-dom";
 
 import { useActiveClinic } from "../clinic/hooks/useActiveClinic";
 import { useHasSuspendedMembership } from "../staff/hooks/useHasSuspendedMembership";
+import { ActiveClinicInitializer } from "../clinic/components/ActiveClinicInitializer";
 
 export default function MembershipGuard() {
   const {
@@ -53,5 +54,10 @@ export default function MembershipGuard() {
     );
   }
 
-  return <Outlet />;
+   return (
+    <>
+      <ActiveClinicInitializer />
+      <Outlet />
+    </>
+  );
 }
