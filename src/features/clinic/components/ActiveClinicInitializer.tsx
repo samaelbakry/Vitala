@@ -1,14 +1,16 @@
+import { useEffect } from "react";
 import { useAppDispatch } from "@/app/store";
 import { useActiveClinic } from "../hooks/useActiveClinic";
-import { useEffect } from "react";
-import { clearActiveClinic, setActiveClinic } from "../clinicSlice";
+import {
+  setActiveClinic,
+  clearActiveClinic,
+} from "../clinicSlice";
 
 export function ActiveClinicInitializer() {
   const dispatch = useAppDispatch();
 
   const {
     activeMembership,
-    activeClinicId,
     isPending,
   } = useActiveClinic();
 
@@ -16,22 +18,12 @@ export function ActiveClinicInitializer() {
     if (isPending) return;
 
     if (!activeMembership) {
-      if (activeClinicId !== null) {
-        dispatch(clearActiveClinic());
-      }
-
+      dispatch(clearActiveClinic());
       return;
     }
 
-    if (activeClinicId !== activeMembership.clinic_id) {
-      dispatch(setActiveClinic(activeMembership.clinic_id));
-    }
-  }, [
-    isPending,
-    activeMembership,
-    activeClinicId,
-    dispatch,
-  ]);
+    dispatch(setActiveClinic(activeMembership.clinic_id));
+  }, [isPending, activeMembership, dispatch]);
 
   return null;
 }

@@ -33,9 +33,9 @@ export default function Providers({ children }: ProvidersProps) {
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
         <AuthInitializer />
-        <Toaster/>
+        <Toaster />
         {children}
-        <ReactQueryDevtools initialIsOpen={false} />
+        {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
       </QueryClientProvider>
     </Provider>
   );
