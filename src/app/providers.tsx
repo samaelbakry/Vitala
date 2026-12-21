@@ -8,6 +8,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { store } from "./store";
 import AuthInitializer from "../features/auth/components/AuthInitializer";
 import { Toaster } from "sonner";
+import NetworkStatusBanner from "@/components/shared/NetworkStatusBanner";
 
 type ProvidersProps = {
   children: ReactNode;
@@ -18,8 +19,10 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 1000 * 60 * 5, // 5 min
       gcTime: 1000 * 60 * 30, // 30 min
-      retry: 1,
+      retry: 2,
       refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),
     },
 
     mutations: {
@@ -36,6 +39,7 @@ export default function Providers({ children }: ProvidersProps) {
         <Toaster />
         {children}
         {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
+        <NetworkStatusBanner/>
       </QueryClientProvider>
     </Provider>
   );

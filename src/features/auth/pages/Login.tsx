@@ -1,6 +1,6 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-
 import {
   ArrowRight,
   Eye,
@@ -15,24 +15,22 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { signIn } from "../services/authService";
 import { setSession } from "../authSlice";
-
 import { toast } from "sonner";
 import { useAppDispatch } from "../../../app/store";
 import { loginSchema, type LoginFormValues } from "../types/type";
 
 const inputClass = `
-  w-full rounded-xl border border-[#E2E8F0]
-  bg-[#F8FAFC] py-3.5 pl-11 pr-4
-  text-sm text-foreground placeholder:text-[#9AA6B7]
+  w-full rounded-xl border border-input
+  bg-muted/60 py-3.5 pl-11 pr-4
+  text-sm text-foreground placeholder:text-muted-foreground
   outline-none transition-all duration-200
-  focus:border-primary focus:bg-white
+  focus:border-primary focus:bg-card
   focus:ring-4 focus:ring-primary/10
   aria-[invalid=true]:border-destructive
   aria-[invalid=true]:focus:ring-destructive/10
 `;
 
 const labelClass = "mb-2 block text-sm font-medium text-foreground";
-
 const errorClass = "mt-2 text-xs font-medium text-destructive";
 
 export default function Login() {
@@ -57,9 +55,7 @@ export default function Login() {
       const data = await signIn(values.email, values.password);
 
       dispatch(setSession(data.session));
-
       toast.success("Welcome back!");
-
       navigate("/dashboard", { replace: true });
     } catch (error) {
       toast.error(
@@ -73,10 +69,10 @@ export default function Login() {
   return (
     <div className="w-full">
       <div className="mb-8">
-        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5">
-          <span className="size-1.5 rounded-full bg-[#6B9EAA]" />
+        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3 py-1.5">
+          <span className="size-1.5 rounded-full bg-primary" />
 
-          <span className="text-[11px] font-medium tracking-wide text-[#8290A2]">
+          <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
             YOUR CLINIC, YOUR CARE
           </span>
         </div>
@@ -99,7 +95,7 @@ export default function Login() {
 
           <div className="group relative">
             <Mail
-              className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-[#9AA6B7] transition-colors group-focus-within:text-primary"
+              className="pointer-events-none absolute left-3.5 top-1/2 size-4.5 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary"
               aria-hidden="true"
             />
 
@@ -124,14 +120,14 @@ export default function Login() {
 
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <label htmlFor="password" className="text-sm font-medium text-foreground">
+            <label htmlFor="password" className={labelClass}>
               Password
             </label>
           </div>
 
           <div className="group relative">
             <LockKeyhole
-              className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-[#9AA6B7] transition-colors group-focus-within:text-primary"
+              className="pointer-events-none absolute left-3.5 top-1/2 size-4.5 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary"
               aria-hidden="true"
             />
 
@@ -153,12 +149,19 @@ export default function Login() {
               onClick={() => setShowPassword((value) => !value)}
               aria-label={showPassword ? "Hide password" : "Show password"}
               aria-pressed={showPassword}
-              className="absolute right-3 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#9AA6B7] transition-colors hover:bg-[#E7EDF5] hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+              className="
+                absolute right-3 top-1/2 flex size-8 -translate-y-1/2
+                items-center justify-center rounded-lg
+                text-muted-foreground transition-colors
+                hover:bg-secondary hover:text-foreground
+                focus-visible:outline 
+                focus-visible:outline-offset-1 focus-visible:outline-primary
+              "
             >
               {showPassword ? (
-                <EyeOff className="size-[18px]" aria-hidden="true" />
+                <EyeOff className="size-4.5" aria-hidden="true" />
               ) : (
-                <Eye className="size-[18px]" aria-hidden="true" />
+                <Eye className="size-4.5" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -181,7 +184,7 @@ export default function Login() {
             transition-all duration-200
             hover:-translate-y-0.5 hover:bg-primary/90
             hover:shadow-[0_10px_24px_rgba(88,127,166,0.22)]
-            focus-visible:outline focus-visible:outline-2
+            focus-visible:outline 
             focus-visible:outline-offset-2 focus-visible:outline-primary
             disabled:cursor-not-allowed disabled:opacity-60
             disabled:hover:translate-y-0
@@ -195,7 +198,6 @@ export default function Login() {
           ) : (
             <>
               Sign in
-
               <ArrowRight
                 className="size-4 transition-transform duration-200 group-hover:translate-x-1"
                 aria-hidden="true"
@@ -219,11 +221,11 @@ export default function Login() {
         to="/register"
         className="
           group flex w-full items-center justify-between
-          rounded-xl border border-border bg-white
+          rounded-xl border border-border bg-card
           px-4 py-3.5 text-sm font-medium text-foreground
           transition-all duration-200
-          hover:border-primary/40 hover:bg-primary/[0.03]
-          focus-visible:outline focus-visible:outline-2
+          hover:border-primary/40 hover:bg-primary/5
+          focus-visible:outline 
           focus-visible:outline-offset-2 focus-visible:outline-primary
         "
       >

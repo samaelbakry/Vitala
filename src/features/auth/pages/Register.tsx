@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -18,11 +19,20 @@ import { setSession } from "../authSlice";
 import { toast } from "sonner";
 import { useAppDispatch } from "../../../app/store";
 
-const inputClass =
-  "w-full rounded-xl border border-border bg-[#F8FAFC] py-3 pl-11 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/10 aria-[invalid=true]:border-destructive aria-[invalid=true]:focus:ring-destructive/10";
+const inputClass = `
+  w-full rounded-xl border border-input
+  bg-muted/60 py-3 pl-11 pr-4
+  text-sm text-foreground
+  outline-none transition-all duration-200
+  placeholder:text-muted-foreground
+  focus:border-primary focus:bg-card
+  focus:ring-4 focus:ring-primary/10
+  aria-[invalid=true]:border-destructive
+  aria-[invalid=true]:focus:ring-destructive/10
+`;
 
 const labelClass = "mb-2 block text-sm font-medium text-foreground";
-const errorClass = "mt-1.5 text-xs text-destructive";
+const errorClass = "mt-1.5 text-xs font-medium text-destructive";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -92,23 +102,27 @@ export default function Register() {
             Full name
           </label>
 
-          <div className="relative">
+          <div className="group relative">
             <UserRound
               aria-hidden="true"
-              className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary"
             />
+
             <input
               id="fullName"
               {...register("fullName")}
               autoComplete="name"
               placeholder="Your full name"
               aria-invalid={!!errors.fullName}
+              aria-describedby={errors.fullName ? "fullName-error" : undefined}
               className={inputClass}
             />
           </div>
 
           {errors.fullName && (
-            <p className={errorClass}>{errors.fullName.message}</p>
+            <p id="fullName-error" className={errorClass}>
+              {errors.fullName.message}
+            </p>
           )}
         </div>
 
@@ -117,11 +131,12 @@ export default function Register() {
             Email address
           </label>
 
-          <div className="relative">
+          <div className="group relative">
             <Mail
               aria-hidden="true"
-              className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary"
             />
+
             <input
               id="email"
               {...register("email")}
@@ -129,12 +144,15 @@ export default function Register() {
               autoComplete="email"
               placeholder="you@example.com"
               aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? "email-error" : undefined}
               className={inputClass}
             />
           </div>
 
           {errors.email && (
-            <p className={errorClass}>{errors.email.message}</p>
+            <p id="email-error" className={errorClass}>
+              {errors.email.message}
+            </p>
           )}
         </div>
 
@@ -144,11 +162,12 @@ export default function Register() {
               Password
             </label>
 
-            <div className="relative">
+            <div className="group relative">
               <LockKeyhole
                 aria-hidden="true"
-                className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary"
               />
+
               <input
                 id="password"
                 {...register("password")}
@@ -156,6 +175,7 @@ export default function Register() {
                 autoComplete="new-password"
                 placeholder="At least 8 characters"
                 aria-invalid={!!errors.password}
+                aria-describedby={errors.password ? "password-error" : undefined}
                 className={`${inputClass} pr-10`}
               />
 
@@ -163,18 +183,27 @@ export default function Register() {
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                aria-pressed={showPassword}
+                className="
+                  absolute right-3 top-1/2 -translate-y-1/2
+                  rounded-md p-1 text-muted-foreground
+                  transition-colors hover:bg-secondary hover:text-foreground
+                  focus-visible:outline 
+                  focus-visible:outline-offset-2 focus-visible:outline-primary
+                "
               >
                 {showPassword ? (
-                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  <EyeOff className="size-4" aria-hidden="true" />
                 ) : (
-                  <Eye className="h-4 w-4" aria-hidden="true" />
+                  <Eye className="size-4" aria-hidden="true" />
                 )}
               </button>
             </div>
 
             {errors.password && (
-              <p className={errorClass}>{errors.password.message}</p>
+              <p id="password-error" className={errorClass}>
+                {errors.password.message}
+              </p>
             )}
           </div>
 
@@ -183,11 +212,12 @@ export default function Register() {
               Confirm password
             </label>
 
-            <div className="relative">
+            <div className="group relative">
               <LockKeyhole
                 aria-hidden="true"
-                className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary"
               />
+
               <input
                 id="confirmPassword"
                 {...register("confirmPassword")}
@@ -195,12 +225,17 @@ export default function Register() {
                 autoComplete="new-password"
                 placeholder="Repeat password"
                 aria-invalid={!!errors.confirmPassword}
+                aria-describedby={
+                  errors.confirmPassword ? "confirmPassword-error" : undefined
+                }
                 className={inputClass}
               />
             </div>
 
             {errors.confirmPassword && (
-              <p className={errorClass}>{errors.confirmPassword.message}</p>
+              <p id="confirmPassword-error" className={errorClass}>
+                {errors.confirmPassword.message}
+              </p>
             )}
           </div>
         </div>
@@ -208,7 +243,17 @@ export default function Register() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+          className="
+            flex w-full items-center justify-center gap-2
+            rounded-xl bg-primary py-3.5
+            text-sm font-semibold text-primary-foreground
+            shadow-[0_6px_18px_rgba(88,127,166,0.16)]
+            transition-all duration-200
+            hover:bg-primary/90 hover:shadow-[0_10px_24px_rgba(88,127,166,0.22)]
+            focus-visible:outline 
+            focus-visible:outline-offset-2 focus-visible:outline-primary
+            disabled:cursor-not-allowed disabled:opacity-50
+          "
         >
           {isSubmitting ? "Creating account..." : "Create account"}
         </button>

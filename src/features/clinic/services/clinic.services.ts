@@ -76,3 +76,24 @@ export async function updateClinic(clinicId:string , values:UpdateClinicData):Pr
 
   return data as Clinic;
 }
+
+export async function getClinicById(clinicId: string): Promise<Clinic> {
+  const { data, error } = await supabase
+    .from("clinics")
+    .select(`
+      id,
+      name,
+      specialty,
+      phone,
+      address,
+      logo_url
+    `)
+    .eq("id", clinicId)
+    .single();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data as Clinic;
+}

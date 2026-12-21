@@ -1,37 +1,44 @@
+
 import type { Variants } from "framer-motion";
 
 const easing = [0.22, 1, 0.36, 1] as const;
 
+const smoothTransition = {
+  duration: 0.5,
+  ease: easing,
+};
+
+const softTransition = {
+  duration: 0.35,
+  ease: easing,
+};
+
 export const cardEntranceVariants: Variants = {
   hidden: {
     opacity: 0,
-    y: 28,
-    scale: 0.97,
+    y: 20,
+    scale: 0.985,
   },
-
   visible: (index: number) => ({
     opacity: 1,
     y: 0,
     scale: 1,
     transition: {
-      duration: 0.65,
-      delay: Math.min(index, 3) * 0.12,
-      ease: easing,
+      ...smoothTransition,
+      delay: Math.min(index, 4) * 0.07,
     },
   }),
 };
+
 export const fadeUpVariants: Variants = {
   hidden: {
     opacity: 0,
-    y: 12,
+    y: 14,
   },
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.3,
-      ease: easing,
-    },
+    transition: softTransition,
   },
 };
 
@@ -39,7 +46,8 @@ export const staggerContainerVariants: Variants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.05,
+      staggerChildren: 0.07,
+      delayChildren: 0.05,
     },
   },
 };
@@ -47,11 +55,21 @@ export const staggerContainerVariants: Variants = {
 export const staggerItemVariants: Variants = {
   hidden: {
     opacity: 0,
-    y: 12,
+    y: 14,
   },
   visible: {
     opacity: 1,
     y: 0,
+    transition: softTransition,
+  },
+};
+
+export const fadeVariants: Variants = {
+  hidden: {
+    opacity: 0,
+  },
+  visible: {
+    opacity: 1,
     transition: {
       duration: 0.3,
       ease: easing,
@@ -59,78 +77,71 @@ export const staggerItemVariants: Variants = {
   },
 };
 
-export const fadeVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { duration: 0.25 },
-  },
-};
-
 export const scaleInVariants: Variants = {
   hidden: {
     opacity: 0,
-    scale: 0.96,
+    scale: 0.97,
   },
   visible: {
     opacity: 1,
     scale: 1,
     transition: {
-      duration: 0.25,
+      duration: 0.35,
       ease: easing,
     },
   },
 };
 
-export const headerContainerVariants = {
+export const headerContainerVariants: Variants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.13,
+      staggerChildren: 0.1,
+      delayChildren: 0.08,
     },
   },
 };
 
-export const headerItemVariants = {
+export const headerItemVariants: Variants = {
   hidden: {
     opacity: 0,
-    y: 22,
-    filter: "blur(5px)",
+    y: 16,
+    filter: "blur(3px)",
   },
   visible: {
     opacity: 1,
     y: 0,
     filter: "blur(0px)",
     transition: {
-      duration: 0.75,
+      duration: 0.55,
       ease: easing,
     },
   },
 };
 
-export const statsContainerVariants = {
+export const statsContainerVariants: Variants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.14,
-      delayChildren: 0.2,
+      staggerChildren: 0.09,
+      delayChildren: 0.12,
     },
   },
 };
 
-export const statCardVariants = {
+export const statCardVariants: Variants = {
   hidden: {
     opacity: 0,
-    y: 32,
-    scale: 0.96,
+    y: 22,
+    scale: 0.98,
   },
   visible: (index: number) => ({
     opacity: 1,
     y: 0,
     scale: 1,
     transition: {
-      duration: 0.8,
-      delay: Math.min(index, 3) * 0.04,
+      duration: 0.55,
+      delay: Math.min(index, 4) * 0.05,
       ease: easing,
     },
   }),
