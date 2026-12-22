@@ -70,7 +70,7 @@ export default function ClinicalExaminationForm({ appointmentId , isEditable }: 
 
       toast.success("Medical visit completed.");
 
-      navigate("/appointments");
+      navigate("/doctor/appointments");
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Unable to complete visit.",

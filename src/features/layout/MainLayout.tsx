@@ -2,7 +2,6 @@ import {
   AnimatePresence,
   LayoutGroup,
   motion,
-  type Variants,
 } from "framer-motion";
 import {
   LogOut,
@@ -24,68 +23,15 @@ import { toggleSidebar, toggleTheme } from "../../components/ui/uiSlice";
 import { useLogout } from "../auth/hooks/useLogout";
 import ClinicSwitcher from "../clinic/components/ClinicSwitcher";
 import { useActiveClinic } from "../clinic/hooks/useActiveClinic";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { labelVariants, navItemVariants, navListVariants, SPRING } from "@/constants/animations";
 
-
-const SPRING = {
-  type: "spring",
-  stiffness: 380,
-  damping: 34,
-  mass: 0.9,
-} as const;
-
-const labelVariants: Variants = {
-  hidden: { opacity: 0, x: -8, width: 0 },
-  visible: {
-    opacity: 1,
-    x: 0,
-    width: "auto",
-    transition: { duration: 0.22, delay: 0.08, ease: "easeOut" },
-  },
-  exit: {
-    opacity: 0,
-    x: -8,
-    width: 0,
-    transition: { duration: 0.12, ease: "easeIn" },
-  },
-};
-
-const navListVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.04, delayChildren: 0.08 } },
-};
-
-const navItemVariants: Variants = {
-  hidden: { opacity: 0, x: -14 },
-  visible: {
-    opacity: 1,
-    x: 0,
-    transition: { duration: 0.25, ease: "easeOut" },
-  },
-};
-
-function useIsDesktop() {
-  const [isDesktop, setIsDesktop] = useState(
-    typeof window !== "undefined"
-      ? window.matchMedia("(min-width: 768px)").matches
-      : true,
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-
-  return isDesktop;
-}
 
 export default function MainLayout() {
   const dispatch = useAppDispatch();
   const isDesktop = useIsDesktop();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { logout, isLoggingOut } = useLogout();
-
 
   const user = useAppSelector((state) => state.auth.user);
   const sidebarOpen = useAppSelector((state) => state.ui.sidebarOpen);

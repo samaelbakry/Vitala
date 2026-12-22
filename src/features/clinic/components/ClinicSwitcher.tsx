@@ -1,8 +1,8 @@
-import { Building2, Check } from "lucide-react";
+import { Building2 } from "lucide-react";
 
 import { useAppDispatch } from "@/app/store";
-import { useActiveClinic } from "../hooks/useActiveClinic";
 import { setActiveClinic } from "../clinicSlice";
+import { useActiveClinic } from "../hooks/useActiveClinic";
 import AddClinicDialog from "./AddClinicDialog";
 
 import {
@@ -20,8 +20,16 @@ interface ClinicSwitcherProps {
 export default function ClinicSwitcher({ sidebarOpen }: ClinicSwitcherProps) {
   const dispatch = useAppDispatch();
 
-  const { memberships, activeClinic, activeClinicId, isPending, isError } =
-    useActiveClinic();
+  const {
+    memberships,
+    role,
+    activeClinic,
+    activeClinicId,
+    isPending,
+    isError,
+  } = useActiveClinic();
+
+  const isAdmin = role === "admin";
 
   if (isPending) {
     return (
@@ -56,28 +64,29 @@ export default function ClinicSwitcher({ sidebarOpen }: ClinicSwitcherProps) {
           <Building2 size={18} strokeWidth={1.75} />
         </div>
 
-        <AddClinicDialog collapsed />
+        {isAdmin && <AddClinicDialog collapsed />}
       </div>
     );
   }
 
   return (
     <div className="space-y-2.5 px-1 py-1.5">
+      <p className="px-1.5 text-[11px] tracking-[-0.01em] text-muted-foreground/80">
+        Switch between your clinics
+      </p>
       <Select value={activeClinicId ?? ""} onValueChange={handleClinicChange}>
-        <SelectTrigger className="group h-auto min-h-15 w-full rounded-2xl border border-white/75 bg-white/70 px-3 py-2.5 text-foreground shadow-[0_4px_16px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-200 hover:bg-white/90 focus:border-primary/40 focus:ring-4 focus:ring-primary/15 focus:ring-offset-0 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:shadow-[0_6px_20px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:bg-white/[0.1] dark:focus:border-sky-400/40 dark:focus:ring-sky-400/15 [&>svg]:text-muted-foreground">
+        <SelectTrigger className="group h-auto min-h-15 w-full rounded-2xl border border-black/[0.07] bg-white px-3 py-2.5 text-foreground shadow-[0_2px_8px_rgba(15,23,42,0.05)] transition-[background-color,border-color,box-shadow] duration-150 hover:border-black/12 hover:shadow-[0_4px_14px_rgba(15,23,42,0.08)] focus:ring-4 focus:ring-primary/15 focus:ring-offset-0 data-[state=open]:border-primary/40 dark:border-white/10 dark:bg-white/6 dark:hover:bg-white/9 [&>svg]:text-muted-foreground [&>svg]:transition-transform [&>svg]:duration-200 data-[state=open]:[&>svg]:rotate-180">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand-300/30 bg-brand-100/80 text-brand-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-md transition-transform duration-200 group-hover:scale-105 dark:border-white/15 dark:bg-white/10 dark:text-brand-300 dark:shadow-none">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700 dark:bg-white/10 dark:text-brand-300">
               <Building2 size={17} strokeWidth={1.75} />
             </div>
-
             <div className="min-w-0 flex-1 text-left">
-              <span className="block text-[10.5px] font-medium tracking-tight text-muted-foreground">
+              <span className="block text-[10.5px] font-medium text-muted-foreground">
                 Active clinic
               </span>
-
-              <div className="truncate text-[13px] font-semibold tracking-[-0.01em] text-foreground dark:text-white">
+              <div className="truncate text-[13px] font-semibold">
                 <SelectValue placeholder="Choose clinic">
-                  {activeClinic.name}
+                  {activeClinic?.name}
                 </SelectValue>
               </div>
             </div>
@@ -85,68 +94,41 @@ export default function ClinicSwitcher({ sidebarOpen }: ClinicSwitcherProps) {
         </SelectTrigger>
 
         <SelectContent
+          alignItemWithTrigger={false}
+          side="bottom"
           align="start"
-          sideOffset={8}
-          className="w-(--radix-select-trigger-width) rounded-2xl border border-white/75 bg-white/90 p-1.5 text-foreground shadow-[0_18px_44px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/15 dark:bg-neutral-950/90 dark:text-white dark:shadow-[0_20px_56px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.1)]"
+          sideOffset={6}
+          className="clinic-menu w-(--anchor-width) max-h-[min(20rem,var(--available-height))] rounded-2xl border border-black/[0.07] bg-white p-1 shadow-[0_16px_40px_-8px_rgba(15,23,42,0.18)] dark:border-white/10 dark:bg-neutral-900"
         >
-          <div className="flex items-center justify-between px-2.5 py-1.5">
-            <p className="text-[11px] font-semibold tracking-tight text-muted-foreground">
-              Your clinics
-            </p>
-            <span className="text-[10.5px] font-medium tabular-nums text-muted-foreground/75">
-              {memberships.length}
-            </span>
+          <div className="flex items-center justify-between px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground">
+            <span>Your clinics</span>
+            <span className="tabular-nums">{memberships.length}</span>
           </div>
 
-          <div className="space-y-1">
-            {memberships.map((membership) => {
-              const isSelected = membership.clinic_id === activeClinicId;
-
-              return (
-                <SelectItem
-                  key={membership.id}
-                  value={membership.clinic_id}
-                  className={`cursor-pointer rounded-xl py-2.5 pl-8 pr-3 transition-all duration-150 ${
-                    isSelected
-                      ? "border border-brand-300/30 bg-brand-100/75 text-foreground shadow-[0_2px_8px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.85)] dark:border-white/15 dark:bg-white/15 dark:text-white"
-                      : "border border-transparent hover:bg-black/[0.04] focus:bg-black/[0.04] dark:hover:bg-white/[0.08] dark:focus:bg-white/[0.08]"
-                  }`}
-                >
-                  <div className="flex w-full min-w-0 items-center gap-2.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-brand-300/30 bg-white/80 text-brand-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:border-white/15 dark:bg-white/10 dark:text-brand-300 dark:shadow-none">
-                      <Building2 size={15} strokeWidth={1.8} />
-                    </div>
-
-                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="truncate text-[13px] font-semibold tracking-[-0.01em] text-foreground dark:text-white">
-                        {membership.clinic.name}
-                      </span>
-
-                      <span className="text-[11px] font-medium capitalize text-muted-foreground">
-                        {membership.role}
-                      </span>
-                    </div>
-
-                    {isSelected && (
-                      <Check
-                        size={15}
-                        strokeWidth={2.2}
-                        className="shrink-0 text-brand-700 dark:text-brand-300"
-                      />
-                    )}
-                  </div>
-                </SelectItem>
-              );
-            })}
-          </div>
+          {memberships.map((membership) => (
+            <SelectItem
+              key={membership.id}
+              value={membership.clinic_id}
+              className="cursor-pointer rounded-xl py-2 pl-2 pr-8 transition-colors duration-100 focus:bg-black/4 data-[state=checked]:bg-brand-100/70 dark:focus:bg-white/8 dark:data-[state=checked]:bg-white/12"
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-brand-700 dark:bg-white/10 dark:text-brand-300">
+                  <Building2 size={15} strokeWidth={1.8} />
+                </div>
+                <div className="flex min-w-0 flex-col text-left">
+                  <span className="truncate text-[13px] font-semibold">
+                    {membership.clinic.name}
+                  </span>
+                  <span className="text-[11px] font-medium capitalize text-muted-foreground">
+                    {membership.role}
+                  </span>
+                </div>
+              </div>
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
-
-      <AddClinicDialog />
-
-      <p className="px-1.5 text-[11px] tracking-[-0.01em] text-muted-foreground/80">
-        Switch between your clinics
-      </p>
+      {isAdmin && sidebarOpen && <AddClinicDialog />}
     </div>
   );
 }

@@ -1,4 +1,3 @@
-
 import type { Variants } from "framer-motion";
 
 const easing = [0.22, 1, 0.36, 1] as const;
@@ -145,4 +144,42 @@ export const statCardVariants: Variants = {
       ease: easing,
     },
   }),
+};
+
+// sidebar
+export const SPRING = {
+  type: "spring",
+  stiffness: 380,
+  damping: 34,
+  mass: 0.9,
+} as const;
+
+export const labelVariants: Variants = {
+  hidden: { opacity: 0, x: -8, width: 0 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    width: "auto",
+    transition: { duration: 0.22, delay: 0.08, ease: "easeOut" },
+  },
+  exit: {
+    opacity: 0,
+    x: -8,
+    width: 0,
+    transition: { duration: 0.12, ease: "easeIn" },
+  },
+};
+
+export const navListVariants: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.04, delayChildren: 0.08 } },
+};
+
+export const navItemVariants: Variants = {
+  hidden: { opacity: 0, x: -14 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.25, ease: "easeOut" },
+  },
 };
