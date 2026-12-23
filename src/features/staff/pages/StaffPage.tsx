@@ -1,11 +1,9 @@
-
 import { UserRoundPlus, Users } from "lucide-react";
 import { motion } from "framer-motion";
-import { useState } from "react";
 
 import { useActiveClinic } from "@/features/clinic/hooks/useActiveClinic";
-import InvitedStaffTable from "../components/InvitedStaffTable";
-import InviteStaffDialog from "../components/InviteStaffDialog";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+
 import StaffTable from "../components/StaffTable";
 import { useClinicStaff } from "../hooks/useClinicStaff";
 import StaffOverview from "../components/StaffOverview";
@@ -14,6 +12,51 @@ import {
   headerContainerVariants,
   headerItemVariants,
 } from "@/constants/animations";
+
+import InvitedStaffSkeleton from "../components/InvitedStaffSkeleton";
+import InviteStaffDialog from "../components/InviteStaffDialog";
+
+const InvitedStaffTable = lazy(() => import("../components/InvitedStaffTable"));
+
+function LazyInvitedStaffTable() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    const element = sectionRef.current;
+
+    if (!element || shouldLoad) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      {
+        rootMargin: "200px",
+        threshold: 0,
+      },
+    );
+
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, [shouldLoad]);
+
+  return (
+    <div ref={sectionRef}>
+      {shouldLoad ? (
+        <Suspense fallback={<InvitedStaffSkeleton />}>
+          <InvitedStaffTable />
+        </Suspense>
+      ) : (
+        <InvitedStaffSkeleton />
+      )}
+    </div>
+  );
+}
 
 export default function StaffPage() {
   const [isInviteOpen, setIsInviteOpen] = useState(false);
@@ -143,7 +186,7 @@ export default function StaffPage() {
       </motion.div>
 
       <motion.div variants={fadeUpVariants}>
-        <InvitedStaffTable />
+        <LazyInvitedStaffTable />
       </motion.div>
 
       {activeClinicId && (

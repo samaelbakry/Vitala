@@ -9,6 +9,7 @@ import { store } from "./store";
 import AuthInitializer from "../features/auth/components/AuthInitializer";
 import { Toaster } from "sonner";
 import NetworkStatusBanner from "@/components/shared/NetworkStatusBanner";
+import { LazyMotion, domAnimation } from "framer-motion";
 
 type ProvidersProps = {
   children: ReactNode;
@@ -35,11 +36,14 @@ export default function Providers({ children }: ProvidersProps) {
   return (
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
-        <AuthInitializer />
-        <Toaster />
-        {children}
+        <LazyMotion features={domAnimation}>
+          <AuthInitializer />
+          <Toaster />
+          {children}
+          <NetworkStatusBanner />
+        </LazyMotion>
+
         {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
-        <NetworkStatusBanner/>
       </QueryClientProvider>
     </Provider>
   );

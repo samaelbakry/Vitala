@@ -24,8 +24,7 @@ export default function MedicalVisitFormPage() {
 
   const { activeClinicId } = useActiveClinic();
 
-  const { data: appointments = [], isPending: appointmentsPending } =
-    useAppointments(activeClinicId);
+  const { data: appointments = [], isPending: appointmentsPending } = useAppointments(activeClinicId);
 
   const appointment = appointments.find((item) => item.id === appointmentId);
 

@@ -1,34 +1,26 @@
-import {
-  AnimatePresence,
-  LayoutGroup,
-  motion,
-} from "framer-motion";
-import {
-  LogOut,
-  Menu,
-  Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Sun,
-  X,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { AnimatePresence, LayoutGroup, m } from "framer-motion";
+import { LogOut, Menu, X } from "lucide-react";
+import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
+import {
+  labelVariants,
+  navItemVariants,
+  navListVariants,
+  SPRING,
+} from "@/constants/animations";
 import { navigation } from "@/constants/sibebar";
-import { useAppDispatch, useAppSelector } from "../../app/store";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { useAppSelector } from "../../app/store";
 import Logo from "../../components/ui/Logo";
-import { toggleSidebar, toggleTheme } from "../../components/ui/uiSlice";
 import { useLogout } from "../auth/hooks/useLogout";
 import ClinicSwitcher from "../clinic/components/ClinicSwitcher";
 import { useActiveClinic } from "../clinic/hooks/useActiveClinic";
-import { useIsDesktop } from "@/hooks/useIsDesktop";
-import { labelVariants, navItemVariants, navListVariants, SPRING } from "@/constants/animations";
-
+import SibebarButton from "./components/SibebarButton";
+import ThemeButton from "./components/ThemeButton";
 
 export default function MainLayout() {
-  const dispatch = useAppDispatch();
   const isDesktop = useIsDesktop();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { logout, isLoggingOut } = useLogout();
@@ -47,12 +39,6 @@ export default function MainLayout() {
   const expanded = isDesktop ? sidebarOpen : true;
   const navOpen = isDesktop ? sidebarOpen : mobileMenuOpen;
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    document.documentElement.style.colorScheme = theme;
-    localStorage.setItem("vitala-theme", theme);
-  }, [theme]);
-
   const displayName =
     user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Account";
 
@@ -64,7 +50,7 @@ export default function MainLayout() {
 
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div
+          <m.div
             key="overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -76,7 +62,7 @@ export default function MainLayout() {
         )}
       </AnimatePresence>
 
-      <motion.aside
+      <m.aside
         initial={false}
         animate={{
           x: isDesktop ? 0 : mobileMenuOpen ? 0 : "-100%",
@@ -88,7 +74,7 @@ export default function MainLayout() {
         <div className="flex h-16 items-center justify-between border-b border-black/5 px-4 dark:border-white/10">
           <div className="relative flex h-full items-center overflow-hidden">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div
+              <m.div
                 key={expanded ? "full" : "icon"}
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -96,7 +82,7 @@ export default function MainLayout() {
                 transition={{ duration: 0.15 }}
               >
                 <Logo light={theme === "dark"} iconOnly={!expanded} />
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </div>
 
@@ -116,7 +102,7 @@ export default function MainLayout() {
         </div>
 
         <LayoutGroup id="sidebar-nav">
-          <motion.nav
+          <m.nav
             key={navOpen ? "open" : "closed"}
             variants={navListVariants}
             initial={navOpen ? "hidden" : false}
@@ -125,7 +111,7 @@ export default function MainLayout() {
           >
             <AnimatePresence initial={false}>
               {expanded && (
-                <motion.p
+                <m.p
                   key="workspace-label"
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
@@ -134,7 +120,7 @@ export default function MainLayout() {
                   className="mb-2.5 overflow-hidden px-3 text-[11px] font-semibold tracking-tight text-muted-foreground/80"
                 >
                   Workspace
-                </motion.p>
+                </m.p>
               )}
             </AnimatePresence>
 
@@ -142,7 +128,7 @@ export default function MainLayout() {
               const Icon = item.icon;
 
               return (
-                <motion.div key={item.path} variants={navItemVariants}>
+                <m.div key={item.path} variants={navItemVariants}>
                   <NavLink
                     to={item.path}
                     end={item.path === "/dashboard"}
@@ -159,7 +145,7 @@ export default function MainLayout() {
                     {({ isActive }) => (
                       <>
                         {isActive && (
-                          <motion.span
+                          <m.span
                             layoutId="active-nav-pill"
                             transition={SPRING}
                             className="absolute inset-0 rounded-xl bg-white/90 shadow-[0_2px_10px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.8)] ring-1 ring-black/5 dark:bg-white/15 dark:shadow-[0_2px_12px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.12)] dark:ring-white/10"
@@ -167,14 +153,14 @@ export default function MainLayout() {
                         )}
 
                         {isActive && (
-                          <motion.span
+                          <m.span
                             layoutId="active-nav-indicator"
                             transition={SPRING}
                             className="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary dark:bg-sky-400"
                           />
                         )}
 
-                        <motion.span
+                        <m.span
                           whileHover={{ scale: 1.1 }}
                           whileTap={{ scale: 0.92 }}
                           transition={{
@@ -193,11 +179,11 @@ export default function MainLayout() {
                                 : "text-muted-foreground group-hover:text-foreground dark:group-hover:text-white"
                             }`}
                           />
-                        </motion.span>
+                        </m.span>
 
                         <AnimatePresence initial={false}>
                           {expanded && (
-                            <motion.span
+                            <m.span
                               key="label"
                               variants={labelVariants}
                               initial="hidden"
@@ -206,19 +192,19 @@ export default function MainLayout() {
                               className="relative z-10 truncate whitespace-nowrap"
                             >
                               {item.label}
-                            </motion.span>
+                            </m.span>
                           )}
                         </AnimatePresence>
                       </>
                     )}
                   </NavLink>
-                </motion.div>
+                </m.div>
               );
             })}
-          </motion.nav>
+          </m.nav>
         </LayoutGroup>
 
-        <motion.div
+        <m.div
           key={navOpen ? "footer-open" : "footer-closed"}
           initial={navOpen ? { opacity: 0, x: -14 } : false}
           animate={{ opacity: 1, x: 0 }}
@@ -228,9 +214,10 @@ export default function MainLayout() {
           }}
           className="border-t border-black/5 p-3 dark:border-white/10"
         >
-          <motion.button
+          <m.button
             whileTap={{ scale: 0.97 }}
-            onClick={logout} disabled={isLoggingOut}
+            onClick={logout}
+            disabled={isLoggingOut}
             title={!expanded ? "Sign out" : undefined}
             className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium tracking-[-0.01em] text-muted-foreground transition-colors duration-200 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400 ${
               !expanded ? "justify-center px-0" : ""
@@ -239,7 +226,7 @@ export default function MainLayout() {
             <LogOut size={18} strokeWidth={1.75} className="shrink-0" />
             <AnimatePresence initial={false}>
               {expanded && (
-                <motion.span
+                <m.span
                   key="signout-label"
                   variants={labelVariants}
                   initial="hidden"
@@ -247,13 +234,13 @@ export default function MainLayout() {
                   exit="exit"
                   className="truncate whitespace-nowrap"
                 >
-                 {isLoggingOut ? "Logging out..." : "Log out"}
-                </motion.span>
+                  {isLoggingOut ? "Logging out..." : "Log out"}
+                </m.span>
               )}
             </AnimatePresence>
-          </motion.button>
-        </motion.div>
-      </motion.aside>
+          </m.button>
+        </m.div>
+      </m.aside>
 
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-white/60 bg-white/70 px-4 shadow-[0_1px_12px_rgba(15,23,42,0.03)] backdrop-blur-2xl backdrop-saturate-150 transition-colors duration-300 dark:border-white/10 dark:bg-neutral-950/65 sm:px-6 lg:px-8">
@@ -268,68 +255,11 @@ export default function MainLayout() {
               <Menu size={18} strokeWidth={1.75} />
             </Button>
 
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => dispatch(toggleSidebar())}
-              aria-label="Toggle sidebar"
-              className="hidden h-9 w-9 rounded-full border border-black/5 bg-white/60 text-muted-foreground shadow-2xs backdrop-blur-md transition-colors hover:bg-white/90 hover:text-foreground dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10 dark:hover:text-white md:inline-flex"
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={sidebarOpen ? "close" : "open"}
-                  initial={{ opacity: 0, rotate: -90, scale: 0.7 }}
-                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, rotate: 90, scale: 0.7 }}
-                  transition={{ duration: 0.18 }}
-                  className="flex"
-                >
-                  {sidebarOpen ? (
-                    <PanelLeftClose size={18} strokeWidth={1.7} />
-                  ) : (
-                    <PanelLeftOpen size={18} strokeWidth={1.7} />
-                  )}
-                </motion.span>
-              </AnimatePresence>
-            </Button>
-
-            <div className="hidden h-4 w-px bg-black/10 dark:bg-white/15 sm:block" />
-
-            <span className="hidden text-[12px] font-medium tracking-[-0.01em] text-muted-foreground sm:inline-block">
-              Healthcare Management
-            </span>
+            <SibebarButton sidebarOpen={sidebarOpen} />
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => dispatch(toggleTheme())}
-              aria-label={
-                theme === "light"
-                  ? "Switch to dark mode"
-                  : "Switch to light mode"
-              }
-              title={theme === "light" ? "Dark mode" : "Light mode"}
-              className="h-9 w-9 rounded-full border border-black/5 bg-white/70 text-foreground shadow-[0_2px_8px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-xl transition-colors duration-200 hover:bg-white dark:border-white/10 dark:bg-white/10 dark:text-amber-300 dark:shadow-[0_2px_10px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.12)] dark:hover:bg-white/15"
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={theme}
-                  initial={{ opacity: 0, rotate: -60, scale: 0.6 }}
-                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, rotate: 60, scale: 0.6 }}
-                  transition={{ duration: 0.18 }}
-                  className="flex"
-                >
-                  {theme === "light" ? (
-                    <Moon size={16} strokeWidth={1.8} />
-                  ) : (
-                    <Sun size={16} strokeWidth={1.8} />
-                  )}
-                </motion.span>
-              </AnimatePresence>
-            </Button>
+            <ThemeButton />
 
             {user && (
               <div className="hidden items-center gap-2.5 rounded-full border border-black/5 bg-white/70 py-1 pl-1.5 pr-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-xl dark:border-white/10 dark:bg-white/10 dark:shadow-[0_2px_10px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.1)] sm:flex">

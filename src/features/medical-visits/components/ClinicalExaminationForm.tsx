@@ -24,13 +24,13 @@ const emptyVisit: MedicalVisitFormValues = {
 };
 
 export default function ClinicalExaminationForm({ appointmentId , isEditable }: { appointmentId: string | null; isEditable: boolean }) {
-      const navigate = useNavigate();
+  const navigate = useNavigate();
 
   const [form, setForm] = useState<MedicalVisitFormValues>(emptyVisit);
 
   const { data: visit } = useMedicalVisitByAppointment(appointmentId ?? null);
 
-    const recordId = visit?.medical_record_id ?? "";
+  const recordId = visit?.medical_record_id ?? "";
 
 
   const updateVisit = useUpdateMedicalVisit();

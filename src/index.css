@@ -242,3 +242,32 @@
   background: transparent;
 }
 
+::view-transition-old(root) {
+  animation: blur-out 0.35s ease both;
+}
+
+::view-transition-new(root) {
+  animation: blur-in 0.45s ease both;
+}
+
+@keyframes blur-out {
+  to {
+    opacity: 0;
+    filter: blur(12px);
+    transform: scale(1.02);
+  }
+}
+
+@keyframes blur-in {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+}

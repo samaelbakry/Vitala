@@ -3,7 +3,6 @@ import { Navigate } from "react-router-dom";
 
 import type { UserRole } from "@/features/auth/types/role.type";
 
-import AuthLayout from "@/features/layout/AuthLayout";
 import MainLayout from "@/features/layout/MainLayout";
 
 import MembershipGuard from "@/features/routes/MembershipGuard";
@@ -12,6 +11,7 @@ import PublicRoute from "@/features/routes/PublicRoute";
 import RoleGuard from "@/features/routes/RoleGuard";
 
 /* eslint-disable react-refresh/only-export-components */
+const AuthLayout = lazy(() => import("@/features/layout/AuthLayout"));
 const Login = lazy(() => import("@/features/auth/pages/Login"));
 const Register = lazy(() => import("@/features/auth/pages/Register"));
 
