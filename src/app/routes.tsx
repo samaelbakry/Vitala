@@ -20,7 +20,7 @@ const AppointmentsPage = lazy(() => import("@/features/appointments/pages/Appoin
 
 const DoctorAppointmentsPage = lazy(() => import("@/features/doctors/pages/DoctorAppointmentsPage"));
 const DoctorSettingsPage = lazy(() => import("@/features/doctors/pages/DoctorSettingsPage"));
-const MedicalVisitFormPage = lazy(() => import("@/features/doctors/pages/DoctorMedicalVisitFormPage"));
+const DoctorMedicalVisitFormPage = lazy(() => import("@/features/doctors/pages/DoctorMedicalVisitFormPage"));
 
 const PatientsPage = lazy(() => import("@/features/patients/pages/PatientsPage"));
 const PatientDetailsPage = lazy(() => import("@/features/patients/pages/PatientDetailsPage"));
@@ -82,7 +82,7 @@ export const routes = [
                 element: <RoleGuard allowedRoles={["doctor"]} />,
                 children: [
                   { path: "/doctor/appointments", element: <DoctorAppointmentsPage /> },
-                  { path: "/doctor/appointments/:appointmentId", element: <MedicalVisitFormPage /> },
+                  { path: "/doctor/appointments/:appointmentId", element: <DoctorMedicalVisitFormPage /> },
                   { path: "/doctor/settings", element: <DoctorSettingsPage /> },
                 ],
               },

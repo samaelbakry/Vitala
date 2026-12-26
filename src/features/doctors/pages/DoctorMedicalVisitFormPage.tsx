@@ -7,6 +7,7 @@ import { useActiveClinic } from "@/features/clinic/hooks/useActiveClinic";
 import { usePatients } from "@/features/patients/hooks/usePatients";
 
 import {
+  useMedicalVisitAuditLogs,
   useMedicalVisitByAppointment,
   useStartMedicalVisit,
 } from "@/features/medical-visits/hooks/useMedicalVisits";
@@ -17,14 +18,17 @@ import ClinicalExamination from "@/features/medical-visits/components/ClinicalEx
 import MedicalVisitStatus from "@/features/medical-visits/components/MedicalVisitStatus";
 import PrescriptionForm from "@/features/prescriptions/components/PrescriptionForm";
 import ClinicalExaminationForm from "@/features/medical-visits/components/ClinicalExaminationForm";
+import AmendCompletedMedicalVisitDialog from "@/features/medical-visits/components/AmendCompletedMedicalVisitDialog";
+import MedicalVisitAuditLog from "@/features/medical-visits/components/MedicalVisitAuditLog";
 
-export default function MedicalVisitFormPage() {
+export default function DoctorMedicalVisitFormPage() {
   const navigate = useNavigate();
   const { appointmentId } = useParams<{ appointmentId: string }>();
 
   const { activeClinicId } = useActiveClinic();
 
-  const { data: appointments = [], isPending: appointmentsPending } = useAppointments(activeClinicId);
+  const { data: appointments = [], isPending: appointmentsPending } =
+    useAppointments(activeClinicId);
 
   const appointment = appointments.find((item) => item.id === appointmentId);
 
@@ -41,6 +45,9 @@ export default function MedicalVisitFormPage() {
     isError: visitError,
     error: visitErrorMessage,
   } = useMedicalVisitByAppointment(appointmentId ?? null);
+
+  const { data: auditLogs = [], isPending: auditLogsPending } =
+    useMedicalVisitAuditLogs(visit?.id ?? null);
 
   const recordId = visit?.medical_record_id ?? "";
 
@@ -171,6 +178,12 @@ export default function MedicalVisitFormPage() {
                 Start visit
               </Button>
             )}
+            {visit.status === "completed" && (
+              <AmendCompletedMedicalVisitDialog
+                visit={visit}
+                recordId={recordId}
+              />
+            )}
           </div>
         </CardContent>
       </Card>
@@ -182,6 +195,31 @@ export default function MedicalVisitFormPage() {
       />
       <ClinicalExamination visit={visit} />
       <PrescriptionForm visit={visit} isEditable={isEditable} />
+      <section className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] sm:p-6">
+        <div className="pointer-events-none absolute -right-14 -top-14 h-36 w-36 rounded-full bg-brand-300/15 blur-3xl dark:bg-brand-300/10" />
+
+        <div className="relative mb-5 flex flex-col justify-between gap-2 border-b border-black/5 pb-4 dark:border-white/10 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-lg font-semibold tracking-[-0.02em] text-foreground dark:text-white">
+              Visit history
+            </h2>
+            <p className="mt-0.5 text-[13px] tracking-[-0.01em] text-muted-foreground">
+              Review amendments made after the visit was completed.
+            </p>
+          </div>
+
+          {!auditLogsPending && (
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-brand-300/30 bg-brand-100/80 px-3 py-1 text-[11px] font-semibold tabular-nums text-brand-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] dark:border-brand-300/20 dark:bg-brand-500/15 dark:text-brand-500 dark:shadow-none">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-700 dark:bg-brand-500" />
+              {auditLogs.length} {auditLogs.length === 1 ? "entry" : "entries"}
+            </span>
+          )}
+        </div>
+
+        <div className="relative">
+          <MedicalVisitAuditLog logs={auditLogs} isLoading={auditLogsPending} />
+        </div>
+      </section>
     </main>
   );
 }

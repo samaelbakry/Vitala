@@ -15,10 +15,7 @@ export function useDoctorProfileId(membershipId: string | null) {
   });
 }
 
-export function useDoctorAppointments(
-  clinicId: string | null,
-  doctorId: string | null,
-) {
+export function useDoctorAppointments( clinicId: string | null, doctorId: string | null) {
   return useQuery({
     queryKey: doctorAppointmentKeys.list(clinicId ?? "", doctorId ?? ""),
     queryFn: () => getDoctorAppointments(clinicId!, doctorId!),

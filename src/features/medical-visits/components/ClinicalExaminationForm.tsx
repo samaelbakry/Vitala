@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { MedicalVisitFormValues } from "@/features/medical-visits/medical-visits-types";
 import { useNavigate } from "react-router-dom";
+import { useUpdateAppointment } from "@/features/appointments/hooks/useUpdateAppointment";
 
 const emptyVisit: MedicalVisitFormValues = {
   diagnosis: "",
@@ -23,7 +24,13 @@ const emptyVisit: MedicalVisitFormValues = {
   follow_up_notes: "",
 };
 
-export default function ClinicalExaminationForm({ appointmentId , isEditable }: { appointmentId: string | null; isEditable: boolean }) {
+export default function ClinicalExaminationForm({
+  appointmentId,
+  isEditable,
+}: {
+  appointmentId: string | null;
+  isEditable: boolean;
+}) {
   const navigate = useNavigate();
 
   const [form, setForm] = useState<MedicalVisitFormValues>(emptyVisit);
@@ -32,9 +39,9 @@ export default function ClinicalExaminationForm({ appointmentId , isEditable }: 
 
   const recordId = visit?.medical_record_id ?? "";
 
-
   const updateVisit = useUpdateMedicalVisit();
   const completeVisit = useCompleteMedicalVisit(recordId);
+  const updateAppointment = useUpdateAppointment();
 
   function updateField(field: keyof MedicalVisitFormValues, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -68,6 +75,21 @@ export default function ClinicalExaminationForm({ appointmentId , isEditable }: 
 
       await completeVisit.mutateAsync(visit.id);
 
+      try {
+        await updateAppointment.mutateAsync({
+          clinicId: visit.clinic_id,
+          appointmentId: visit.appointment_id,
+          values: {
+            status: "completed",
+          },
+        });
+      } catch {
+        toast.error(
+          "Visit completed, but appointment status could not be updated.",
+        );
+        return;
+      }
+
       toast.success("Medical visit completed.");
 
       navigate("/doctor/appointments");
@@ -78,7 +100,7 @@ export default function ClinicalExaminationForm({ appointmentId , isEditable }: 
     }
   }
 
-  const isBusy = updateVisit.isPending || completeVisit.isPending;
+  const isBusy = updateVisit.isPending || completeVisit.isPending || updateAppointment.isPending;
 
   return (
     <>
