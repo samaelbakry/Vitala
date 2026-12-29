@@ -7,6 +7,7 @@ import {
   Users,
   UserRoundCog,
   Stethoscope,
+  ChartNoAxesCombined,
 } from "lucide-react";
 
 import type { UserRole } from "@/features/auth/types/role.type";
@@ -70,6 +71,12 @@ export const navigation: NavigationItem[] = [
     label: "Clinic Settings",
     path: "/clinic-settings",
     icon: Settings,
+    allowedRoles: ["admin"],
+  },
+  {
+    label: "Monthly Overview",
+    path: "/monthly-overview",
+    icon: ChartNoAxesCombined,
     allowedRoles: ["admin"],
   },
 ];

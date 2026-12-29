@@ -31,6 +31,7 @@ const MedicalVisitDetailsPage = lazy(() => import("@/features/medical-visits/pag
 
 const StaffPage = lazy(() => import("@/features/staff/pages/StaffPage"));
 const DoctorsPage = lazy(() => import("@/features/staff/pages/DoctorsPage"));
+const MonthlyOverview = lazy(() => import("@/features/monthly-overview/pages/MonthlyOverviewPage"));
 const AcceptInvitationPage = lazy(() => import("@/features/staff/pages/AcceptInvitationPage"));
 
 const ClinicSettingsPage = lazy(() => import("@/features/clinic/pages/ClinicSettingsPage"));
@@ -102,6 +103,7 @@ export const routes = [
                   { path: "/staff", element: <StaffPage /> },
                   { path: "/clinic-settings", element: <ClinicSettingsPage /> },
                   { path: "/doctors", element: <DoctorsPage /> },
+                  { path: "/monthly-overview", element: <MonthlyOverview /> },
                 ],
               },
             ],

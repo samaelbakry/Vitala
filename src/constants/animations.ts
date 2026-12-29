@@ -1,4 +1,4 @@
-import type { Variants } from "framer-motion";
+import type { Transition, Variants } from "framer-motion";
 
 const easing = [0.22, 1, 0.36, 1] as const;
 
@@ -182,4 +182,106 @@ export const navItemVariants: Variants = {
     x: 0,
     transition: { duration: 0.25, ease: "easeOut" },
   },
+};
+
+// monthly-overview animations 
+
+export const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.06,
+    },
+  },
+};
+
+export const itemVariants = {
+  hidden: { opacity: 0, y: 12, scale: 0.985 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.32,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  },
+};
+
+
+export const DOCTOR_PERFORMANCE_EASE = [0.22, 1, 0.36, 1] as const;
+
+export const DOCTOR_PERFORMANCE_LIST_VARIANTS: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.06,
+    },
+  },
+};
+
+export const DOCTOR_PERFORMANCE_ROW_VARIANTS: Variants = {
+  hidden: { opacity: 0, y: 10, scale: 0.99 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.3,
+      ease: DOCTOR_PERFORMANCE_EASE,
+    },
+  },
+};
+
+export const DOCTOR_PERFORMANCE_BAR_TRANSITION: Transition = {
+  duration: 0.65,
+  ease: DOCTOR_PERFORMANCE_EASE,
+};
+
+export const MONTHLY_APPOINTMENTS_EASE = [0.22, 1, 0.36, 1] as const;
+
+export const MONTHLY_APPOINTMENTS_LIST_VARIANTS: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.06,
+    },
+  },
+};
+
+export const MONTHLY_APPOINTMENTS_ROW_VARIANTS: Variants = {
+  hidden: { opacity: 0, y: 10, scale: 0.99 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.3,
+      ease: MONTHLY_APPOINTMENTS_EASE,
+    },
+  },
+};
+
+export const MONTHLY_APPOINTMENTS_BAR_TRANSITION: Transition = {
+  duration: 0.65,
+  ease: MONTHLY_APPOINTMENTS_EASE,
+};
+
+export const MONTHLY_OVERVIEW_STAT_CARD_EASE = [0.22, 1, 0.36, 1] as const;
+
+export const MONTHLY_OVERVIEW_STAT_CARD_VARIANTS: Variants = {
+  hidden: { opacity: 0, y: 12, scale: 0.985 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+  },
+};
+
+export const MONTHLY_OVERVIEW_STAT_CARD_TRANSITION: Transition = {
+  duration: 0.35,
+  ease: MONTHLY_OVERVIEW_STAT_CARD_EASE,
 };
