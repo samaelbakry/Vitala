@@ -1,30 +1,40 @@
 import { motion } from "framer-motion";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
 import {
+  staggerContainerVariants,
+  staggerItemVariants,
   MONTHLY_APPOINTMENTS_BAR_TRANSITION,
-  MONTHLY_APPOINTMENTS_LIST_VARIANTS,
-  MONTHLY_APPOINTMENTS_ROW_VARIANTS,
 } from "@/constants/animations";
+
+interface WeeklyAppointmentStat {
+  week_start: string;
+  total: number;
+  completed: number;
+}
+
+interface MonthlyAppointmentsChartsProps {
+  data: WeeklyAppointmentStat[];
+}
+
+const glassCardClass =
+  "relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/10 dark:bg-white/4 dark:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]";
 
 export default function MonthlyAppointmentsCharts({
   data,
-}: {
-  data: {
-    week_start: string;
-    total: number;
-    completed: number;
-  }[];
-}) {
+}: MonthlyAppointmentsChartsProps) {
   const maxValue = Math.max(...data.map((item) => item.total), 1);
 
   return (
-    <Card className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/70 shadow-[0_8px_32px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/10 dark:bg-white/4 dark:shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]">
+    <Card className={glassCardClass}>
       <div className="pointer-events-none absolute -right-14 -top-14 h-36 w-36 rounded-full bg-brand-300/15 blur-3xl dark:bg-brand-300/10" />
 
       <CardHeader className="relative border-b border-black/5 pb-4 dark:border-white/10">
         <CardTitle className="text-base font-semibold tracking-[-0.02em] text-foreground dark:text-white">
           Weekly Appointments
         </CardTitle>
+
         <p className="text-[12.5px] tracking-[-0.01em] text-muted-foreground">
           Appointment activity throughout the month
         </p>
@@ -39,7 +49,7 @@ export default function MonthlyAppointmentsCharts({
           <motion.div
             initial="hidden"
             animate="visible"
-            variants={MONTHLY_APPOINTMENTS_LIST_VARIANTS}
+            variants={staggerContainerVariants}
             className="space-y-4"
           >
             {data.map((week, index) => {
@@ -51,7 +61,7 @@ export default function MonthlyAppointmentsCharts({
               return (
                 <motion.div
                   key={week.week_start}
-                  variants={MONTHLY_APPOINTMENTS_ROW_VARIANTS}
+                  variants={staggerItemVariants}
                   className="space-y-2.5 rounded-2xl border border-white/75 bg-white/60 p-3.5 shadow-[0_2px_10px_rgba(15,23,42,0.02),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md transition-colors hover:bg-white/80 dark:border-white/8 dark:bg-white/3 dark:shadow-none dark:hover:bg-white/6"
                 >
                   <div className="flex items-center justify-between gap-3 text-[13px]">
